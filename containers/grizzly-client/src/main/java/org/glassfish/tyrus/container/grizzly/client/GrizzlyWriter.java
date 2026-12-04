@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2012, 2017 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,6 +17,7 @@
 
 package org.glassfish.tyrus.container.grizzly.client;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.logging.Level;
@@ -37,10 +39,10 @@ import static org.glassfish.tyrus.container.grizzly.client.TaskProcessor.Task;
  */
 public class GrizzlyWriter extends Writer {
 
+    private final Connection connection;
     private final TaskProcessor taskProcessor;
-    final org.glassfish.grizzly.Connection connection;
 
-    public GrizzlyWriter(final org.glassfish.grizzly.Connection connection) {
+    public GrizzlyWriter(final Connection connection) {
         this.connection = connection;
         this.connection.configureBlocking(false);
         this.taskProcessor = new TaskProcessor(new WriterCondition());
@@ -87,26 +89,33 @@ public class GrizzlyWriter extends Writer {
 
         @Override
         public boolean isValid() {
-            if (!connection.canWrite() && writeHandlerRegistered.compareAndSet(false, true)) {
+            if (connection.canWrite()) {
+                return true;
+            }
+
+            if (writeHandlerRegistered.compareAndSet(false, true)) {
                 connection.notifyCanWrite(new WriteHandler() {
                     @Override
-                    public void onWritePossible() throws Exception {
+                    public void onWritePossible() {
                         writeHandlerRegistered.set(false);
-                        taskProcessor.processTask();
+                        // Called synchronously from isValid() on the processing thread?
+                        // Then the outer loop is still running and will continue itself.
+                        if (!taskProcessor.isLockedByCurrentThread()) {
+                            taskProcessor.processTask();
+                        }
                     }
 
                     @Override
                     public void onError(Throwable t) {
                         writeHandlerRegistered.set(false);
                         Logger.getLogger(GrizzlyWriter.class.getName()).log(Level.WARNING, t.getMessage(), t);
-                        // TODO: do what?
+                        // decide: close connection / drop queue, see below
                     }
                 });
-
-                return false;
             }
 
-            return true;
+            // Handler may have fired inline, so re-check instead of blindly returning false.
+            return connection.canWrite();
         }
     }
 
@@ -128,6 +137,22 @@ public class GrizzlyWriter extends Writer {
     @Override
     public String toString() {
         return this.getClass().getName() + " " + connection.toString() + " " + connection.hashCode();
+    }
+
+
+    /**
+     * Closes the internal connection if the sharedTransport is true, or shuts the transport and all
+     * its connections if it is false.
+     *
+     * @param sharedTransport
+     * @throws IOException
+     */
+    protected void closeConnection(boolean sharedTransport) throws IOException {
+        if (sharedTransport) {
+            connection.close();
+        } else {
+            connection.getTransport().shutdownNow();
+        }
     }
 
     private class WriteTask extends Task {

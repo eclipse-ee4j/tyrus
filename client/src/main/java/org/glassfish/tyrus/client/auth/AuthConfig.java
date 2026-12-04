@@ -17,6 +17,7 @@
 package org.glassfish.tyrus.client.auth;
 
 import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Map;
 import java.util.TreeMap;
@@ -40,7 +41,7 @@ public class AuthConfig {
     /**
      * Encoding used for authentication calculations.
      */
-    static final Charset CHARACTER_SET = Charset.forName("iso-8859-1");
+    static final Charset CHARACTER_SET = StandardCharsets.UTF_8;
 
     /**
      * Basic authentication scheme key.

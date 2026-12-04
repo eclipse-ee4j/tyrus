@@ -55,7 +55,6 @@
             <activation>
                 <activeByDefault>false</activeByDefault>
             </activation>
-
             <modules>
                 <module>qa</module>
             </modules>
@@ -65,11 +64,9 @@
             <activation>
                 <activeByDefault>false</activeByDefault>
             </activation>
-
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
                             <skipExec>true</skipExec>
@@ -83,11 +80,9 @@
             <activation>
                 <activeByDefault>false</activeByDefault>
             </activation>
-
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
                         <configuration>
                             <skipExec>true</skipExec>
