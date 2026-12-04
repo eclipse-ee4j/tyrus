@@ -17,13 +17,17 @@
 
 -->
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+    xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd"
+    child.project.url.inherit.append.path="false"
+    >
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
         <groupId>org.eclipse.ee4j</groupId>
         <artifactId>project</artifactId>
-        <version>2.0.2</version>
+        <version>2.0.6</version>
+        <relativePath />
     </parent>
 
     <groupId>org.glassfish.tyrus</groupId>
@@ -35,10 +39,6 @@
     <description>Tyrus is a compatible implementation of Jakarta WebSocket</description>
     <url>https://projects.eclipse.org/projects/ee4j.tyrus</url>
     <inceptionYear>2012</inceptionYear>
-    <organization>
-        <name>Oracle Corporation</name>
-        <url>http://www.oracle.com/</url>
-    </organization>
     <licenses>
         <license>
             <name>Eclipse Public License 2.0</name>
@@ -51,43 +51,44 @@
             <distribution>repo</distribution>
         </license>
     </licenses>
-
     <developers>
         <developer>
-            <id>jan_supol</id>
-            <name>Jan Supol</name>
-            <organization>Oracle Corporation</organization>
-            <organizationUrl>http://www.oracle.com</organizationUrl>
-            <url>http://blog.supol.info</url>
-            <roles>
-                <role>developer</role>
-            </roles>
+            <id>tyrus-dev</id>
+            <name>Tyrus Development Team</name>
+            <email>tyrus-dev@eclipse.org</email>
+            <organization>Eclipse Foundation</organization>
+            <organizationUrl>https://www.eclipse.org</organizationUrl>
+            <url>https://projects.eclipse.org/projects/ee4j.tyrus/who</url>
         </developer>
     </developers>
     <contributors>
         <contributor>
-            <name>Pavel Bucek</name>
-        </contributor>
-        <contributor>
-            <name>Martin Matula</name>
-            <url>http://blog.alutam.com</url>
-        </contributor>
-        <contributor>
-            <name>Stepan Kopriva</name>
-        </contributor>
-        <contributor>
-            <name>Danny Coward</name>
-        </contributor>
-        <contributor>
-            <name>Jitendra Kotamraju</name>
-        </contributor>
-        <contributor>
-            <name>Petr Janouch</name>
-        </contributor>
-        <contributor>
-            <name>Roman Grigoriadi</name>
+            <name>GitHub Contributors</name>
+            <url>https://github.com/eclipse-ee4j/tyrus/graphs/contributors</url>
         </contributor>
     </contributors>
+    <mailingLists>
+        <mailingList>
+            <name>Tyrus dev mailing list</name>
+            <post>tyrus-dev@eclipse.org</post>
+            <subscribe>https://dev.eclipse.org/mailman/listinfo/tyrus-dev</subscribe>
+            <unsubscribe>https://dev.eclipse.org/mailman/listinfo/tyrus-dev</unsubscribe>
+            <archive>https://dev.eclipse.org/mhonarc/lists/tyrus-dev</archive>
+        </mailingList>
+    </mailingLists>
+
+    <scm child.scm.connection.inherit.append.path="false"
+     child.scm.developerConnection.inherit.append.path="false"
+     child.scm.url.inherit.append.path="false">
+        <connection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus.git</connection>
+        <developerConnection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus.git</developerConnection>
+        <url>https://github.com/eclipse-ee4j/tyrus</url>
+        <tag>HEAD</tag>
+    </scm>
+    <issueManagement>
+        <system>GitHub</system>
+        <url>https://github.com/eclipse-ee4j/tyrus/issues</url>
+    </issueManagement>
 
     <modules>
         <module>archetypes</module>
@@ -103,77 +104,37 @@
         <module>tests</module>
     </modules>
 
-    <scm>
-        <connection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus</connection>
-        <developerConnection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus</developerConnection>
-        <url>https://github.com/eclipse-ee4j/tyrus</url>
-        <tag>HEAD</tag>
-    </scm>
-    <issueManagement>
-        <system>GitHub</system>
-        <url>https://github.com/eclipse-ee4j/tyrus/issues</url>
-    </issueManagement>
-    
-    <!-- TODO: Can be removed after it would be removed from parent too -->
-    <distributionManagement>
-        <snapshotRepository>
-            <id>ossrh</id>
-            <name>Disabled Sonatype Nexus</name>
-            <url>http://localhost</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </snapshotRepository>
-        <repository>
-            <id>ossrh</id>
-            <name>Disabled Sonatype Nexus</name>
-            <url>http://localhost</url>
-            <releases>
-                <enabled>false</enabled>
-            </releases>
-            <snapshots>
-                <enabled>false</enabled>
-            </snapshots>
-        </repository>
-    </distributionManagement>
-
     <properties>
         <java.version>21</java.version>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
         <maven.compiler.release>${java.version}</maven.compiler.release>
-    
+
         <!-- Jakarta EE APIs -->
         <websocket-api.version>2.3.0-M2</websocket-api.version>
-        <servlet.api.version>6.2.0-M1</servlet.api.version>
+        <servlet.api.version>6.1.0</servlet.api.version>
         <json-api.version>2.1.3</json-api.version>
-        
+
         <annotation-api.version>3.0.0</annotation-api.version>
-        <activation.api.version>2.2.0-M1</activation.api.version> <!-- inherited from JAX-B -->
+        <activation.api.version>2.1.4</activation.api.version>
         <cdi-api.version>5.0.0.Alpha3</cdi-api.version>
         <ejb-api.version>4.0.1</ejb-api.version>
         <glassfish.version>7.1.0</glassfish.version>
-        <inject.api.version>2.0.1</inject.api.version><!-- inherited from CDI, do not update unless inline with it -->
+        <!-- inherited from CDI, do not update unless inline with it -->
+        <inject.api.version>2.0.1</inject.api.version>
         <jaxb.api.version>4.0.5</jaxb.api.version>
 
         <grizzly.version>5.0.3</grizzly.version>
         <jaxb.ri.version>4.0.6</jaxb.ri.version>
         <jline.version>2.14.5</jline.version>
         <json-impl.version>1.1.7</json-impl.version>
-        
 
-        
-
-        <maven.compiler.plugin.version>3.15.0</maven.compiler.plugin.version>
+        <maven.compiler.plugin.version>3.16.0</maven.compiler.plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
         <maven.surefire.plugin.version>3.5.5</maven.surefire.plugin.version>
         <maven.war.plugin.version>3.5.1</maven.war.plugin.version>
-        <maven.bundle.plugin.version>6.0.2</maven.bundle.plugin.version>
-        <cyclonedx.mvn.plugin.version>2.9.1</cyclonedx.mvn.plugin.version>
+        <maven.bundle.plugin.version>6.2.0</maven.bundle.plugin.version>
 
         <api_package>jakarta.websocket</api_package>
         <impl_namespace>org.glassfish</impl_namespace>
@@ -201,12 +162,6 @@
         <jar.updater.modules.skip>org.glassfish.tyrus.samples:*,*:*-project,*:tyrus-archetype*,*:*-documentation,org.glassfish.tyrus.tests:*e2e*,org.glassfish.tyrus.tests.servlet*:*,org.glassfish.tyrus.bundles:*,org.glassfish.tyrus.tests:*containers*</jar.updater.modules.skip>
 
         <tyrus.test.port>8025</tyrus.test.port>
-
-        <!-- Do not autopublish by default -->
-        <release.autopublish>false</release.autopublish>
-        
-        <!-- By default block until everything is really published -->
-        <release.waitUntil>published</release.waitUntil>
     </properties>
 
     <dependencyManagement>
@@ -252,7 +207,7 @@
                 <artifactId>jakarta.xml.bind-api</artifactId>
                 <version>${jaxb.api.version}</version>
             </dependency>
-            
+
             <!-- OSGi APIs -->
             <dependency>
                 <groupId>org.osgi</groupId>
@@ -260,15 +215,15 @@
                 <version>6.0.0</version>
                 <scope>provided</scope>
             </dependency>
-            
-            
+
+
             <!-- Jakarta EE implementations -->
             <dependency>
                 <groupId>org.eclipse.parsson</groupId>
                 <artifactId>parsson</artifactId>
                 <version>${json-impl.version}</version>
             </dependency>
-            
+
             <dependency>
                 <groupId>org.glassfish.grizzly</groupId>
                 <artifactId>grizzly-framework</artifactId>
@@ -284,7 +239,7 @@
                 <artifactId>grizzly-http-server</artifactId>
                 <version>${grizzly.version}</version>
             </dependency>
-            
+
             <dependency>
                 <groupId>com.sun.xml.bind</groupId>
                 <artifactId>jaxb-impl</artifactId>
@@ -300,8 +255,8 @@
                 <artifactId>jaxb-osgi</artifactId>
                 <version>${jaxb.ri.version}</version>
             </dependency>
-            
-            
+
+
             <!-- Ourselves -->
             <dependency>
                 <groupId>org.glassfish.tyrus</groupId>
@@ -378,13 +333,13 @@
                 <artifactId>tyrus-monitoring-jmx</artifactId>
                 <version>${project.version}</version>
             </dependency>
-            
+
             <dependency>
                 <groupId>org.glassfish.main.extras</groupId>
                 <artifactId>glassfish-embedded-all</artifactId>
                 <version>${glassfish.version}</version>
             </dependency>
-            
+
             <!-- Testing -->
             <dependency>
                 <groupId>junit</groupId>
@@ -419,7 +374,6 @@
         <pluginManagement>
             <plugins>
                 <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-clean-plugin</artifactId>
                     <version>3.5.0</version>
                 </plugin>
@@ -534,7 +488,6 @@
                     </configuration>
                 </plugin>
                 <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-javadoc-plugin</artifactId>
                     <version>${maven-javadoc-plugin.version}</version>
                     <configuration>
@@ -573,7 +526,6 @@
                     <version>1.1.1</version>
                 </plugin>
                 <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
                     <artifactId>maven-checkstyle-plugin</artifactId>
                     <version>3.6.0</version>
                 </plugin>
@@ -591,26 +543,11 @@
                         </execution>
                     </executions>
                 </plugin>
-                <plugin>
-                    <groupId>org.sonatype.central</groupId>
-                    <artifactId>central-publishing-maven-plugin</artifactId>
-                    <version>0.10.0</version>
-                    <extensions>true</extensions>
-                    <configuration>
-                        <autoPublish>${release.autopublish}</autoPublish>
-                        <centralSnapshotsUrl>https://central.sonatype.com/repository/maven-snapshots</centralSnapshotsUrl>
-                        <deploymentName>GlassFish Tyrus ${project.version}</deploymentName>
-                        <publishingServerId>central</publishingServerId>
-                        <waitUntil>${release.waitUntil}</waitUntil>
-                    </configuration>
-                </plugin>
             </plugins>
         </pluginManagement>
-        
+
         <plugins>
-            <!-- Sets minimal Maven version to 3.9.6 -->
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-enforcer-plugin</artifactId>
                 <executions>
                     <execution>
@@ -621,14 +558,14 @@
                         <configuration>
                             <rules>
                                 <requireMavenVersion>
-                                    <version>3.9.6</version>
+                                    <version>3.9.16</version>
                                 </requireMavenVersion>
                             </rules>
                         </configuration>
                     </execution>
                 </executions>
             </plugin>
-            
+
             <plugin>
                 <groupId>org.commonjava.maven.plugins</groupId>
                 <artifactId>directory-maven-plugin</artifactId>
@@ -646,19 +583,16 @@
                     </execution>
                 </executions>
             </plugin>
-            
+
              <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>${maven.compiler.plugin.version}</version>
                 <configuration>
                     <release>${java.version}</release>
                     <encoding>UTF-8</encoding>
                 </configuration>
             </plugin>
-            
+
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-source-plugin</artifactId>
                 <executions>
                     <execution>
@@ -670,15 +604,14 @@
                     </execution>
                 </executions>
             </plugin>
-            
+
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <inherited>true</inherited>
             </plugin>
-           
+
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-release-plugin</artifactId>
                 <configuration>
                     <mavenExecutorId>forked-path</mavenExecutorId>
@@ -686,17 +619,15 @@
                     <arguments>${release.arguments}</arguments>
                 </configuration>
             </plugin>
-            
+
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-deploy-plugin</artifactId>
                 <configuration>
                     <retryFailedDeploymentCount>10</retryFailedDeploymentCount>
                 </configuration>
             </plugin>
-            
+
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
                 <executions>
                     <execution>
@@ -714,7 +645,7 @@
                     </execution>
                 </executions>
             </plugin>
-            
+
             <plugin>
                 <groupId>org.glassfish.tyrus.tools.plugins</groupId>
                 <artifactId>tyrus-jar-updater</artifactId>
@@ -722,8 +653,10 @@
                 <executions>
                     <execution>
                         <id>copyLegal</id>
+                        <goals>
+                            <goal>update</goal>
+                        </goals>
                         <phase>pre-integration-test</phase>
-                        <goals><goal>update</goal></goals>
                         <configuration>
                             <jar>${project.build.directory}/${project.build.finalName}.jar</jar>
                             <files>
@@ -736,8 +669,10 @@
                     </execution>
                     <execution>
                         <id>copyLegalToSources</id>
+                        <goals>
+                            <goal>update</goal>
+                        </goals>
                         <phase>pre-integration-test</phase>
-                        <goals><goal>update</goal></goals>
                         <configuration>
                             <jar>${project.build.directory}/${project.build.finalName}-sources.jar</jar>
                             <files>
@@ -774,7 +709,6 @@
                 </reportSets>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-checkstyle-plugin</artifactId>
                 <configuration>
                     <configLocation>etc/config/checkstyle.xml</configLocation>
@@ -794,50 +728,11 @@
         <!-- See parent, maven release plugin uses this profile for the deployment -->
         <profile>
             <id>oss-release</id>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.sonatype.central</groupId>
-                        <artifactId>central-publishing-maven-plugin</artifactId>
-                    </plugin>
-                </plugins>
-            </build>
-        </profile>
-        <!-- Initiates the release on Jenkins CI -->
-        <profile>
-            <id>release</id>
-            <build>
-                <pluginManagement>
-                    <plugins>
-                        <plugin>
-                            <groupId>org.apache.maven.plugins</groupId>
-                            <artifactId>maven-release-plugin</artifactId>
-                            <configuration>
-                                <mavenExecutorId>forked-path</mavenExecutorId>
-                                <useReleaseProfile>false</useReleaseProfile>
-                                <arguments>${release.arguments}</arguments>
-                                <autoVersionSubmodules>true</autoVersionSubmodules>
-                            </configuration>
-                        </plugin>
-                        <plugin>
-                            <groupId>org.apache.maven.plugins</groupId>
-                            <artifactId>maven-javadoc-plugin</artifactId>
-                            <configuration>
-                                <minmemory>128m</minmemory>
-                                <maxmemory>512m</maxmemory>
-                            </configuration>
-                            <executions>
-                                <execution>
-                                    <id>attach-javadocs</id>
-                                    <goals>
-                                        <goal>jar</goal>
-                                    </goals>
-                                </execution>
-                            </executions>
-                        </plugin>
-                    </plugins>
-                </pluginManagement>
-            </build>
+            <properties>
+                <release.projectName>Eclipse Tyrus</release.projectName>
+                <release.autoPublish>false</release.autoPublish>
+                <release.waitUntil>published</release.waitUntil>
+            </properties>
         </profile>
         <profile>
             <id>javadoc-bundle</id>
@@ -845,7 +740,6 @@
                 <pluginManagement>
                     <plugins>
                         <plugin>
-                            <groupId>org.apache.maven.plugins</groupId>
                             <artifactId>maven-javadoc-plugin</artifactId>
                             <configuration>
                                 <excludePackageNames>*.tests.*,*.sample.*</excludePackageNames>
@@ -891,37 +785,28 @@
                 <module>tools</module>
             </modules>
         </profile>
-
+        <!-- Can be used to test compatibility with Jakarta EE 12 -->
         <profile>
-            <id>sbom</id>
-            <activation>
-                <property>
-                    <name>!skipSBOM</name>
-                </property>
-            </activation>
-            <build>
-                <plugins>
-                    <plugin>
-                        <groupId>org.cyclonedx</groupId>
-                        <artifactId>cyclonedx-maven-plugin</artifactId>
-                        <version>${cyclonedx.mvn.plugin.version}</version>
-                        <inherited>true</inherited>
-                        <executions>
-                            <execution>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>makeAggregateBom</goal>
-                                </goals>
-                                <configuration>
-                                    <!--                            <schemaVersion>1.4</schemaVersion>-->
-                                    <projectType>framework</projectType>
-                                    <excludeTestProject>true</excludeTestProject>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                </plugins>
-            </build>
+            <id>jee12</id>
+            <properties>
+                <websocket-api.version>2.3.0-M2</websocket-api.version>
+                <servlet.api.version>6.2.0-M2</servlet.api.version>
+                <json-api.version>2.1.3</json-api.version>
+
+                <annotation-api.version>3.0.0</annotation-api.version>
+                <activation.api.version>2.2.0-M2</activation.api.version>
+                <cdi-api.version>5.0.0.Alpha3</cdi-api.version>
+                <ejb-api.version>4.0.1</ejb-api.version>
+                <glassfish.version>7.1.0</glassfish.version>
+                <!-- inherited from CDI, do not update unless inline with it -->
+                <inject.api.version>2.0.1</inject.api.version>
+                <jaxb.api.version>4.0.5</jaxb.api.version>
+
+                <grizzly.version>5.0.3</grizzly.version>
+                <jaxb.ri.version>4.0.6</jaxb.ri.version>
+                <jline.version>2.14.5</jline.version>
+                <json-impl.version>1.1.7</json-impl.version>
+            </properties>
         </profile>
     </profiles>
 </project>
