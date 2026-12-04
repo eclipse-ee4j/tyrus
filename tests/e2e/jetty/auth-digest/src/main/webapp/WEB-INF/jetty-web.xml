@@ -19,9 +19,14 @@
 
 <!DOCTYPE Configure PUBLIC "-//Jetty//Configure//EN" "http://www.eclipse.org/jetty/configure.dtd">
 
-<Configure class="org.eclipse.jetty.webapp.WebAppContext">
+<Configure class="org.eclipse.jetty.ee11.webapp.WebAppContext">
     <Get name="securityHandler">
         <Set name="realmName">ws-realm</Set>
+        <Set name="authenticator">
+            <New class="org.eclipse.jetty.security.authentication.DigestAuthenticator">
+                <Set name="algorithm">SHA-256</Set>
+            </New>
+        </Set>
     </Get>
     <Set name="contextPath">/e2e-digest-auth-test</Set>
 </Configure>
