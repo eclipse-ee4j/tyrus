@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2012, 2017 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -98,8 +99,10 @@ public class GrizzlyWriter extends Writer {
                     @Override
                     public void onError(Throwable t) {
                         writeHandlerRegistered.set(false);
-                        Logger.getLogger(GrizzlyWriter.class.getName()).log(Level.WARNING, t.getMessage(), t);
-                        // TODO: do what?
+                        // the peer may have closed the connection first (e.g. while the close frame is being sent):
+                        // an expected situation, not worth a warning with a stack trace
+                        final Level level = connection.isOpen() ? Level.WARNING : Level.FINE;
+                        Logger.getLogger(GrizzlyWriter.class.getName()).log(level, t.getMessage(), t);
                     }
                 });
 
