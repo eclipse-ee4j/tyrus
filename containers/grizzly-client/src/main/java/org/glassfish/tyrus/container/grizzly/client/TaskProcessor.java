@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2013, 2017 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -18,7 +19,6 @@ package org.glassfish.tyrus.container.grizzly.client;
 
 import java.util.Queue;
 import java.util.concurrent.ConcurrentLinkedQueue;
-import java.util.concurrent.locks.Lock;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
@@ -35,7 +35,7 @@ public class TaskProcessor {
     /**
      * A lock that indicates that a thread is processing a task.
      */
-    private final Lock taskLock = new ReentrantLock();
+    private final ReentrantLock taskLock = new ReentrantLock();
 
     /**
      * Constructor.
@@ -58,6 +58,10 @@ public class TaskProcessor {
         this.condition = null;
     }
 
+    boolean isLockedByCurrentThread() {
+        return taskLock.isHeldByCurrentThread();
+    }
+
     /**
      * Add a task to the task queue and process as much tasks from the task queue as possible.
      *
@@ -72,36 +76,30 @@ public class TaskProcessor {
      * Process as much tasks from task queue as possible.
      */
     public void processTask() {
-        if (!taskLock.tryLock()) {
-            // there is another thread processing a task it will take care of this task too
-            return;
-        }
-
-        try {
-            while (!taskQueue.isEmpty()) {
-                if (condition != null && !condition.isValid()) {
-                    return;
-                }
-
-                final Task first = taskQueue.poll();
-                if (first == null) {
-                    continue;
-                }
-
-                first.execute();
+        while (true) {
+            if (!taskLock.tryLock()) {
+                // another thread will handle the queue
+                return;
             }
-        } finally {
-            taskLock.unlock();
-        }
+            try {
+                while (!taskQueue.isEmpty()) {
+                    if (condition != null && !condition.isValid()) {
+                        // blocked: the write handler will resume us
+                        return;
+                    }
+                    final Task first = taskQueue.poll();
+                    if (first != null) {
+                        first.execute();
+                    }
+                }
+            } finally {
+                taskLock.unlock();
+            }
 
-        /*
-         * There is a small chance that another thread will manage to add a task to the queue in the moment when the
-         * thread processing tasks has left the while cycle, but has not released the lock yet. In that case a task
-         * might be added to the queue and stay there indefinitely. It is quite improbable, but the thread that has
-         * finished processing tasks should try to process more tasks after releasing the lock.
-         */
-        if (!taskQueue.isEmpty()) {
-            processTask();
+            // re-check after unlock to close the race with late producers
+            if (taskQueue.isEmpty()) {
+                return;
+            }
         }
     }
 
