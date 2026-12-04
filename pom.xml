@@ -160,13 +160,10 @@
         <inject.api.version>2.0.1</inject.api.version><!-- inherited from CDI, do not update unless inline with it -->
         <jaxb.api.version>4.0.5</jaxb.api.version>
         
-        <grizzly.version>5.0.0</grizzly.version>
+        <grizzly.version>5.0.2</grizzly.version>
         <jaxb.ri.version>4.0.6</jaxb.ri.version>
         <jline.version>2.14.5</jline.version>
         <json-impl.version>1.1.7</json-impl.version>
-        
-
-        
 
         <maven.compiler.plugin.version>3.15.0</maven.compiler.plugin.version>
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
