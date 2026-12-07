@@ -58,6 +58,20 @@ public class TaskProcessor {
         this.condition = null;
     }
 
+    /**
+     * Remove all the tasks from the task queue without executing them and notify each of them about the failure.
+     * <p>
+     * To be used when the tasks can never be executed, e.g. because the connection they write to has been closed.
+     *
+     * @param failure the reason why the tasks cannot be executed.
+     */
+    public void failPendingTasks(Throwable failure) {
+        Task task;
+        while ((task = taskQueue.poll()) != null) {
+            task.fail(failure);
+        }
+    }
+
     boolean isLockedByCurrentThread() {
         return taskLock.isHeldByCurrentThread();
     }
@@ -111,6 +125,14 @@ public class TaskProcessor {
          * To be overridden.
          */
         public abstract void execute();
+
+        /**
+         * Called instead of {@link #execute()} when the task can never be executed. Does nothing by default.
+         *
+         * @param failure the reason why the task cannot be executed.
+         */
+        public void fail(Throwable failure) {
+        }
     }
 
     /**
