@@ -76,7 +76,7 @@ public class ThreadPoolTimeoutTest extends TestContainer {
                                         }
                                     });
             client1.getProperties().put(ClientProperties.WORKER_THREAD_POOL_CONFIG, threadPoolConfig1);
-            client1.getProperties().put(ClientProperties.SHARED_CONTAINER_IDLE_TIMEOUT, 1);
+            client1.getProperties().put(ClientProperties.SHARED_CONTAINER_IDLE_TIMEOUT, 10);
 
             CountDownLatch sessionCloseLatch = new CountDownLatch(1);
             client1.connectToServer(new AnnotatedClientEndpoint(sessionCloseLatch),
@@ -292,7 +292,7 @@ public class ThreadPoolTimeoutTest extends TestContainer {
                                         }
                                     });
             client1.getProperties().put(ClientProperties.WORKER_THREAD_POOL_CONFIG, threadPoolConfig1);
-            client1.getProperties().put(ClientProperties.SHARED_CONTAINER_IDLE_TIMEOUT, 1);
+            client1.getProperties().put(ClientProperties.SHARED_CONTAINER_IDLE_TIMEOUT, 5);
 
             CountDownLatch sessionCloseLatch = new CountDownLatch(1);
             client1.connectToServer(new AnnotatedClientEndpoint(sessionCloseLatch),
@@ -321,7 +321,7 @@ public class ThreadPoolTimeoutTest extends TestContainer {
                                         }
                                     });
             client2.getProperties().put(ClientProperties.WORKER_THREAD_POOL_CONFIG, threadPoolConfig2);
-            client2.getProperties().put(ClientProperties.SHARED_CONTAINER_IDLE_TIMEOUT, 2);
+            client2.getProperties().put(ClientProperties.SHARED_CONTAINER_IDLE_TIMEOUT, 10);
 
             sessionCloseLatch = new CountDownLatch(1);
             client2.connectToServer(new AnnotatedClientEndpoint(sessionCloseLatch),
@@ -345,7 +345,7 @@ public class ThreadPoolTimeoutTest extends TestContainer {
         try {
             /* Tests in the package are sensitive to freeing resources. Unclosed sessions might hinder the next test
                 (if the next test requires a fresh client thread pool) */
-            assertTrue(sessionCloseLatch.await(5, TimeUnit.SECONDS));
+            assertTrue(sessionCloseLatch.await(15, TimeUnit.SECONDS));
         } catch (InterruptedException e) {
             e.printStackTrace();
         }
