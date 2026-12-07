@@ -102,6 +102,7 @@
         <module>server</module>
         <module>spi</module>
         <module>tests</module>
+        <module>bundles</module>
     </modules>
 
     <properties>
@@ -750,12 +751,6 @@
                     </plugins>
                 </pluginManagement>
             </build>
-        </profile>
-        <profile>
-            <id>bundles</id>
-            <modules>
-                <module>bundles</module>
-            </modules>
         </profile>
         <profile>
             <id>scan</id>
