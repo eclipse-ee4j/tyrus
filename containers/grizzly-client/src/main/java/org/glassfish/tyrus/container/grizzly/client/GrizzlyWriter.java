@@ -93,6 +93,12 @@ public class GrizzlyWriter extends Writer {
                 return true;
             }
 
+            if (!connection.isOpen()) {
+                // a closed connection never becomes writable again: fail the pending tasks instead of waiting
+                taskProcessor.failPendingTasks(new IOException("Connection is closed"));
+                return false;
+            }
+
             if (writeHandlerRegistered.compareAndSet(false, true)) {
                 connection.notifyCanWrite(new WriteHandler() {
                     @Override
@@ -108,8 +114,12 @@ public class GrizzlyWriter extends Writer {
                     @Override
                     public void onError(Throwable t) {
                         writeHandlerRegistered.set(false);
-                        Logger.getLogger(GrizzlyWriter.class.getName()).log(Level.WARNING, t.getMessage(), t);
-                        // decide: close connection / drop queue, see below
+                        // the peer may have closed the connection first (e.g. while the close frame is being sent):
+                        // an expected situation, not worth a warning with a stack trace
+                        final Level level = connection.isOpen() ? Level.WARNING : Level.FINE;
+                        Logger.getLogger(GrizzlyWriter.class.getName()).log(level, t.getMessage(), t);
+                        // the pending tasks will not get another chance to be written
+                        taskProcessor.failPendingTasks(t);
                     }
                 });
             }
@@ -170,6 +180,11 @@ public class GrizzlyWriter extends Writer {
         public void execute() {
             //noinspection unchecked
             connection.write(message, completionHandler);
+        }
+
+        @Override
+        public void fail(Throwable failure) {
+            completionHandler.failed(failure);
         }
     }
 
