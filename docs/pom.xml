@@ -166,13 +166,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <profiles>
-        <profile>
-            <id>release</id>
-            <properties>
-                <javanet.repository.id>releases</javanet.repository.id>
-            </properties>
-        </profile>
-    </profiles>
 </project>

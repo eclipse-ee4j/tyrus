@@ -19,13 +19,17 @@
  */
 
 module org.glassfish.tyrus.container.grizzly.client {
+
     requires java.logging;
+
     requires jakarta.websocket;
+
     requires org.glassfish.grizzly;
     requires org.glassfish.grizzly.http;
-    requires org.glassfish.tyrus.spi;
+
     requires org.glassfish.tyrus.client;
     requires org.glassfish.tyrus.core;
+    requires org.glassfish.tyrus.spi;
 
     exports org.glassfish.tyrus.container.grizzly.client;
 

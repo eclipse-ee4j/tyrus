@@ -89,13 +89,12 @@
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-war-plugin</artifactId>
                         <configuration>
                             <failOnMissingWebXml>false</failOnMissingWebXml>
                             <webResources>
                                 <resource>
-                                    <directory>${basedir}/target/test-classes</directory>
+                                    <directory>${project.build.outputDirectory}</directory>
                                     <targetPath>WEB-INF/classes</targetPath>
                                 </resource>
                             </webResources>

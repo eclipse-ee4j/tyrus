@@ -31,8 +31,11 @@
     <artifactId>tyrus-bundles</artifactId>
     <packaging>pom</packaging>
     <name>Tyrus Bundles</name>
-
     <description>Tyrus bundles umbrella project module.</description>
+
+    <properties>
+        <gen-src-dir>${project.build.directory}/client-bundle-sources</gen-src-dir>
+    </properties>
 
     <modules>
         <module>samples</module>

@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2021, 2024 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -25,7 +26,7 @@ module org.glassfish.tyrus.core {
     requires transitive jakarta.websocket;
     requires transitive jakarta.websocket.client;
 
-    requires static org.osgi.core;
+    requires static osgi.core;
 
     requires org.glassfish.tyrus.spi;
 

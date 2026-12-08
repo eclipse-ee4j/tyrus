@@ -72,8 +72,11 @@
                 <extensions>true</extensions>
                 <configuration>
                     <instructions>
-                        <Export-Package>org.glassfish.tyrus.ext.monitoring.jmx.*;version=${project.version}</Export-Package>
-                        <Import-Package>org.glassfish.grizzly.*;version="3",*</Import-Package>
+                        <Export-Package>org.glassfish.tyrus.ext.monitoring.jmx.*</Export-Package>
+                        <Import-Package>
+                            org.glassfish.grizzly.*;version="3",
+                            *
+                        </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>
                 </configuration>

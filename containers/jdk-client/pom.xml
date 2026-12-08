@@ -69,12 +69,14 @@
             <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
-                <inherited>true</inherited>
                 <extensions>true</extensions>
                 <configuration>
                     <instructions>
-                        <Export-Package>org.glassfish.tyrus.container.jdk.client.*;version=${project.version}
-                        </Export-Package>
+                        <Export-Package>org.glassfish.tyrus.container.jdk.client.*</Export-Package>
+                        <Import-Package>
+                            jakarta.websocket.*;version="${websocket-api.version.min}",
+                            *
+                        </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>
                 </configuration>

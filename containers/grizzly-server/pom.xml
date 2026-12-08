@@ -55,15 +55,15 @@
             <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
-                <inherited>true</inherited>
                 <extensions>true</extensions>
                 <configuration>
                     <instructions>
                         <Export-Package>
-                            org.glassfish.tyrus.container.grizzly.server.*;version=${project.version}
+                            org.glassfish.tyrus.container.grizzly.server.*
                         </Export-Package>
                         <Import-Package>
-                            jakarta.xml.bind.*;version="[3.0,5)",
+                            jakarta.xml.bind.*;version="3",
+                            jakarta.websocket.*;version="${websocket-api.version.min}",
                             org.glassfish.grizzly.*;version="3",
                             *
                         </Import-Package>

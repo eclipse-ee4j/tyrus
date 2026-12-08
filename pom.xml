@@ -113,15 +113,18 @@
         <maven.compiler.release>${java.version}</maven.compiler.release>
 
         <!-- Jakarta EE APIs -->
+        <!-- ie. RequestContext has new methods -->
         <websocket-api.version>2.3.0-M2</websocket-api.version>
         <servlet.api.version>6.1.0</servlet.api.version>
         <json-api.version>2.1.3</json-api.version>
+
+        <websocket-api.version.min>2.2</websocket-api.version.min>
 
         <annotation-api.version>3.0.0</annotation-api.version>
         <activation.api.version>2.1.4</activation.api.version>
         <cdi-api.version>5.0.0.Alpha3</cdi-api.version>
         <ejb-api.version>4.0.1</ejb-api.version>
-        <glassfish.version>7.1.0</glassfish.version>
+        <glassfish.version>8.0.5</glassfish.version>
         <!-- inherited from CDI, do not update unless inline with it -->
         <inject.api.version>2.0.1</inject.api.version>
         <jaxb.api.version>4.0.5</jaxb.api.version>
@@ -151,7 +154,6 @@
         <packages.private>org.glassfish.*</packages.private>
 
         <!-- Non Final properties for impl jar -->
-        <apijar.bundle.version>2.2.0</apijar.bundle.version>
         <impljar.bundle.specversion>${spec_version}.99.b${build_number}</impljar.bundle.specversion>
         <impljar.maven.version>${new_impl_version}-b${build_number}</impljar.maven.version>
         <impljar.bundle.version>${spec_version}.99.b${build_number}</impljar.bundle.version>
@@ -212,8 +214,8 @@
             <!-- OSGi APIs -->
             <dependency>
                 <groupId>org.osgi</groupId>
-                <artifactId>org.osgi.core</artifactId>
-                <version>6.0.0</version>
+                <artifactId>osgi.core</artifactId>
+                <version>8.0.0</version>
                 <scope>provided</scope>
             </dependency>
 
@@ -387,6 +389,10 @@
                     <version>3.8.0</version>
                 </plugin>
                 <plugin>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.5.0</version>
+                </plugin>
+                <plugin>
                     <artifactId>maven-source-plugin</artifactId>
                     <version>3.4.0</version>
                 </plugin>
@@ -417,7 +423,29 @@
                 <plugin>
                     <artifactId>maven-shade-plugin</artifactId>
                     <version>3.6.2</version>
+                    <configuration>
+                        <dependencyReducedPomLocation>${project.build.directory}/dependency-reduced-pom.xml</dependencyReducedPomLocation>
+                        <useDependencyReducedPomInJar>true</useDependencyReducedPomInJar>
+                        <transformers>
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheLicenseResourceTransformer" />
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.ApacheNoticeResourceTransformer">
+                                <addHeader>false</addHeader>
+                            </transformer>
+                            <transformer implementation="org.apache.maven.plugins.shade.resource.DontIncludeResourceTransformer">
+                                <resources>
+                                    <resource>META-INF/MANIFEST.MF</resource>
+                                    <resource>module-info.class</resource>
+                                    <resource>LICENSE</resource>
+                                    <resource>LICENSE.md</resource>
+                                    <resource>LICENSE.txt</resource>
+                                    <resource>NOTICE.md</resource>
+                                    <resource>about.html</resource>
+                                </resources>
+                            </transformer>
+                        </transformers>
+                    </configuration>
                 </plugin>
+
                 <plugin>
                     <artifactId>maven-war-plugin</artifactId>
                     <version>${maven.war.plugin.version}</version>
@@ -481,10 +509,11 @@
                     <extensions>true</extensions>
                     <configuration>
                         <instructions>
-                            <_versionpolicy>[$(version;==;$(@)),$(version;+;$(@)))</_versionpolicy>
+                            <_versionpolicy>$(version;==;$(@))</_versionpolicy>
                             <_nodefaultversion>false</_nodefaultversion>
                             <_noimportjava>true</_noimportjava>
-                            <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=11))"</Require-Capability>
+                            <excludeDependencies>org.osgi.core</excludeDependencies>
+                            <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=21))"</Require-Capability>
                         </instructions>
                     </configuration>
                 </plugin>
@@ -508,7 +537,7 @@
                     </configuration>
                     <executions>
                         <execution>
-                            <id>attach-javadocs</id>
+                            <id>default</id>
                             <phase>package</phase>
                             <goals>
                                 <goal>jar</goal>
@@ -784,7 +813,6 @@
         <profile>
             <id>jee12</id>
             <properties>
-                <websocket-api.version>2.3.0-M2</websocket-api.version>
                 <servlet.api.version>6.2.0-M2</servlet.api.version>
                 <json-api.version>2.1.3</json-api.version>
 

@@ -56,6 +56,12 @@
                 <inherited>true</inherited>
                 <extensions>true</extensions>
                 <configuration>
+                    <instructions>
+                        <Import-Package>
+                            jakarta.websocket.*;version="${websocket-api.version.min}",
+                            *
+                        </Import-Package>
+                    </instructions>
                     <unpackBundle>true</unpackBundle>
                 </configuration>
             </plugin>
