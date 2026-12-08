@@ -43,7 +43,7 @@ jakarta.inject Version: 2.0.1
 * License: Apache License, 2.0
 * Copyright (C) 2009 The JSR-330 Expert Group
 
-jline Version: 2.14.5
+jline Version: 3.30.17
 * License: BSD-3-Clause
 * Project: https://github.com/jline/jline2
 * Source: https://github.com/jline/jline2
