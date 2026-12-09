@@ -48,6 +48,17 @@
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-container-grizzly-client</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
     </dependencies>
 
     <build>
@@ -62,9 +73,9 @@
                             org.glassfish.tyrus.container.grizzly.server.*
                         </Export-Package>
                         <Import-Package>
-                            jakarta.xml.bind.*;version="3",
+                            jakarta.xml.bind.*;version="${jaxb.api.version.min}",
                             jakarta.websocket.*;version="${websocket-api.version.min}",
-                            org.glassfish.grizzly.*;version="3",
+                            org.glassfish.grizzly.*;version="${grizzly.version.min}",
                             *
                         </Import-Package>
                     </instructions>

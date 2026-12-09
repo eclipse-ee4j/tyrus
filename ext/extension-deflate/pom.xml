@@ -30,17 +30,17 @@
 
     <name>Tyrus Extension - Per Message Deflate</name>
 
-    <properties>
-        <argLine>
-            --add-reads org.glassfish.tyrus.ext.extension.deflate=org.glassfish.tyrus.client
-        </argLine>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-core</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.glassfish.tyrus.tests</groupId>
             <artifactId>tyrus-test-tools</artifactId>

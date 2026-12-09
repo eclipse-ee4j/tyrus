@@ -66,7 +66,7 @@
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
-                <tyrus.test.port2>8026</tyrus.test.port2>
+                <tyrus.test.port2>18026</tyrus.test.port2>
             </properties>
             <build>
                 <pluginManagement>

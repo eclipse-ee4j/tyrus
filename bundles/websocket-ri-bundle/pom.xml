@@ -30,52 +30,43 @@
     <packaging>bundle</packaging>
 
     <dependencies>
-        <!-- Jakarta EE APIs -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.cdi</groupId>
             <artifactId>jakarta.cdi-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.ejb</groupId>
             <artifactId>jakarta.ejb-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
             <artifactId>jakarta.xml.bind-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.websocket</groupId>
             <artifactId>jakarta.websocket-api</artifactId>
-            <scope>provided</scope>
         </dependency>
 
         <dependency>
             <groupId>org.glassfish.grizzly</groupId>
             <artifactId>grizzly-framework</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.glassfish.grizzly</groupId>
             <artifactId>grizzly-http-server</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-container-glassfish-ejb</artifactId>
-            <scope>provided</scope>
         </dependency>
+
         <dependency>
             <groupId>org.osgi</groupId>
             <artifactId>osgi.core</artifactId>
-            <scope>provided</scope>
         </dependency>
     </dependencies>
 
@@ -199,12 +190,12 @@
                         </Export-Package>
                         <Import-Package>
                             jakarta.ejb.*;version="4",
-                            jakarta.enterprise.context.spi;version="3",
-                            jakarta.enterprise.inject.spi;version="3",
-                            jakarta.inject'version="2",
-                            jakarta.servlet.*;version="5",
-                            jakarta.xml.bind.*;version="3",
-                            org.glassfish.grizzly.*;version="3"
+                            jakarta.enterprise.context.spi;version="${cdi-api.version.min}",
+                            jakarta.enterprise.inject.spi;version="${cdi-api.version.min}",
+                            jakarta.inject;version="${inject-api.version.min}",
+                            jakarta.servlet.*;version="${servlet-api.version.min}",
+                            jakarta.xml.bind.*;version="${jaxb.api.version.min}",
+                            org.glassfish.grizzly.*;version="${grizzly.version.min}"
                         </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>

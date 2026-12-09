@@ -8,7 +8,7 @@ pipeline {
     stages {
         stage('Tyrus build') {
             parallel {
-                stage('JDK 21 ') {
+                stage('Main') {
                     agent {
                         label 'centos-7'
                     }
@@ -19,6 +19,20 @@ pipeline {
                     steps {
                         sh '''
                            mvn -B -ntp clean install
+                           '''
+                    }
+                }
+                stage('Jakarta EE 12') {
+                    agent {
+                        label 'centos-7'
+                    }
+                    tools {
+                        jdk 'temurin-jdk21-latest'
+                        maven 'apache-maven-3-latest'
+                    }
+                    steps {
+                        sh '''
+                           mvn -B -ntp clean install -Pjee12
                            '''
                     }
                 }

@@ -35,7 +35,7 @@ The project maintains the following source code repositories:
 ## Third-party Content
 This project leverages the following third party content:
 
-jakarta.enterprise.cdi-api Version 5.0.0.Alpha3
+jakarta.enterprise.cdi-api Version 5.0.0
 * License: Apache License, 2.0
 * Copyright 2010, Red Hat, Inc., and individual contributors
 
@@ -43,10 +43,10 @@ jakarta.inject Version: 2.0.1
 * License: Apache License, 2.0
 * Copyright (C) 2009 The JSR-330 Expert Group
 
-jline Version: 2.14.5
+jline Version: 4.7.1
 * License: BSD-3-Clause
-* Project: https://github.com/jline/jline2
-* Source: https://github.com/jline/jline2
+* Project: https://github.com/jline/jline3
+* Source: https://github.com/jline/jline3
 
 
 ## Cryptography

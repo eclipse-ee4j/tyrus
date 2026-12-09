@@ -72,6 +72,12 @@
                             <skipExec>true</skipExec>
                         </configuration>
                     </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
+                        <configuration>
+                            <skipExec>true</skipExec>
+                        </configuration>
+                    </plugin>
                 </plugins>
             </build>
         </profile>
@@ -84,6 +90,12 @@
                 <plugins>
                     <plugin>
                         <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <skipExec>true</skipExec>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
                         <configuration>
                             <skipExec>true</skipExec>
                         </configuration>

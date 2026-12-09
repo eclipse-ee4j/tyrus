@@ -60,8 +60,6 @@
             <plugin>
                 <groupId>org.eclipse.jetty.ee11</groupId>
                 <artifactId>jetty-ee11-maven-plugin</artifactId>
-                <version>12.1.15</version>
-                <inherited>true</inherited>
                 <configuration>
                     <!-- define login service for jetty and the realm to be used -->
                     <loginServices>

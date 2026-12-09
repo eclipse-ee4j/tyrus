@@ -32,18 +32,24 @@
 
     <dependencies>
         <dependency>
-            <groupId>jakarta.websocket</groupId>
-            <artifactId>jakarta.websocket-api</artifactId>
-            <scope>provided</scope>
+            <groupId>org.glassfish.tyrus</groupId>
+            <artifactId>tyrus-server</artifactId>
         </dependency>
+
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope>
+            <scope>compile</scope>
         </dependency>
         <dependency>
-            <groupId>org.glassfish.tyrus</groupId>
-            <artifactId>tyrus-server</artifactId>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.xml.bind</groupId>
+            <artifactId>jakarta.xml.bind-api</artifactId>
+            <scope>compile</scope>
         </dependency>
     </dependencies>
 
@@ -72,8 +78,8 @@
                     <instructions>
                         <Export-Package>org.glassfish.tyrus.servlet.*</Export-Package>
                         <Import-Package>
-                            jakarta.servlet.*;version="5",
-                            jakarta.xml.bind.*;version="3",
+                            jakarta.xml.bind.*;version="${jaxb.api.version.min}",
+                            jakarta.servlet.*;version="${servlet-api.version.min}",
                             jakarta.websocket.*;version="${websocket-api.version.min}",
                             *
                         </Import-Package>

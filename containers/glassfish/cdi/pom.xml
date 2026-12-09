@@ -37,21 +37,20 @@
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-core</artifactId>
         </dependency>
+
         <dependency>
             <groupId>jakarta.cdi</groupId>
             <artifactId>jakarta.cdi-api</artifactId>
-            <exclusions>
-                <exclusion>
-                    <groupId>jakarta.inject</groupId>
-                    <artifactId>jakarta.inject-api</artifactId>
-                </exclusion>
-            </exclusions>
         </dependency>
         <dependency>
             <groupId>jakarta.inject</groupId>
             <artifactId>jakarta.inject-api</artifactId>
-            <version>${inject.api.version}</version>
         </dependency>
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
@@ -69,8 +68,8 @@
                     <instructions>
                         <Export-Package>org.glassfish.tyrus.gf.cdi</Export-Package>
                         <Import-Package>
-                            jakarta.enterprise.context.spi;version="3",
-                            jakarta.enterprise.inject.spi;version="3",
+                            jakarta.enterprise.context.spi;version="${cdi-api.version.min}",
+                            jakarta.enterprise.inject.spi;version="${cdi-api.version.min}",
                             *
                         </Import-Package>
                     </instructions>

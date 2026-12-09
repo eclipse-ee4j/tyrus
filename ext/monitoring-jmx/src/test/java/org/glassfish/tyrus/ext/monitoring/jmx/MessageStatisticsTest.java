@@ -54,7 +54,7 @@ import static org.junit.Assert.fail;
 public class MessageStatisticsTest extends TestContainer {
 
     private final int serverPort1 = getPort();
-    private final int serverPort2 = serverPort1 + 1;
+    private final int serverPort2 = getPort2();
 
     @ServerEndpoint("/jmxStatisticsServerEndpoint1")
     public static class ServerEndpoint1 {

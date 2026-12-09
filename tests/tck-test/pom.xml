@@ -35,8 +35,6 @@
     <description>Tyrus TCK tests</description>
 
     <properties>
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
         <tyrus.version>2.3.99-SNAPSHOT</tyrus.version> <!-- the public version that pass the tck -->
         <glassfish.container.version>8.0.5</glassfish.container.version>
         <glassfish.home>${project.build.directory}/glassfish8</glassfish.home>

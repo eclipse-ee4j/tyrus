@@ -44,6 +44,11 @@
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-client</artifactId>
         </dependency>
+
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
@@ -63,7 +68,7 @@
                         <Export-Package>org.glassfish.tyrus.container.grizzly.client.*</Export-Package>
                         <Import-Package>
                             jakarta.websocket.*;version="${websocket-api.version.min}",
-                            org.glassfish.grizzly.*;version="3",
+                            org.glassfish.grizzly.*;version="${grizzly.version.min}",
                             *
                         </Import-Package>
                     </instructions>
