@@ -18,7 +18,7 @@ pipeline {
                     }
                     steps {
                         sh '''
-                           mvn -B -ntp clean install
+                           mvn -B -ntp clean install -Pedge
                            '''
                     }
                 }
@@ -27,12 +27,12 @@ pipeline {
                         label 'centos-7'
                     }
                     tools {
-                        jdk 'temurin-jdk21-latest'
+                        jdk 'temurin-jdk25-latest'
                         maven 'apache-maven-3-latest'
                     }
                     steps {
                         sh '''
-                           mvn -B -ntp clean install -Pjee12
+                           mvn -B -ntp clean install -Pjee12,firefox
                            '''
                     }
                 }

@@ -128,29 +128,6 @@
     <build>
         <plugins>
             <plugin>
-                <artifactId>maven-failsafe-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>integration-test</goal>
-                            <goal>verify</goal>
-                        </goals>
-                        <configuration>
-                            <includes>
-                                <include>**/*TestIT</include>
-                            </includes>
-                            <dependenciesToScan>org.glassfish.tyrus.tests.servlet:tyrus-tests-servlet-embedded-gf</dependenciesToScan>
-                            <systemPropertyVariables>
-                                <glassfish.home>${glassfish.home}</glassfish.home>
-                                <glassfish.httpPort>${tyrus.test.port}</glassfish.httpPort>
-                                <glassfish.version>${glassfish.container.version}</glassfish.version>
-                                <junit.log.traceflag>true</junit.log.traceflag>
-                            </systemPropertyVariables>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
                     <execution>
@@ -253,6 +230,29 @@
                                     <destFileName>tyrus-spi.jar</destFileName>
                                 </artifactItem>
                             </artifactItems>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>integration-test</goal>
+                            <goal>verify</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/*TestIT</include>
+                            </includes>
+                            <dependenciesToScan>org.glassfish.tyrus.tests.servlet:tyrus-tests-servlet-embedded-gf</dependenciesToScan>
+                            <systemPropertyVariables>
+                                <glassfish.home>${glassfish.home}</glassfish.home>
+                                <glassfish.httpPort>${tyrus.test.port}</glassfish.httpPort>
+                                <glassfish.version>${glassfish.container.version}</glassfish.version>
+                                <junit.log.traceflag>true</junit.log.traceflag>
+                            </systemPropertyVariables>
                         </configuration>
                     </execution>
                 </executions>
