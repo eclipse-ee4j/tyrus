@@ -36,9 +36,14 @@
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-core</artifactId>
         </dependency>
+
         <dependency>
             <groupId>jakarta.ejb</groupId>
             <artifactId>jakarta.ejb-api</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
         </dependency>
     </dependencies>
 
@@ -47,11 +52,10 @@
             <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
-                <inherited>true</inherited>
                 <extensions>true</extensions>
                 <configuration>
                     <instructions>
-                        <Export-Package>org.glassfish.tyrus.gf.ejb;version=${project.version}</Export-Package>
+                        <Export-Package>org.glassfish.tyrus.gf.ejb</Export-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>
                 </configuration>

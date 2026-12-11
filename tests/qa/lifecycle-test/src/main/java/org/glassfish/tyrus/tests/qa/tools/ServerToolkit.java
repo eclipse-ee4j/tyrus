@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -22,9 +23,9 @@ import jakarta.websocket.DeploymentException;
  * @author Michal Conos
  */
 public interface ServerToolkit {
-    public void registerEndpoint(Class<?> endpoint);
+    void registerEndpoint(Class<?> endpoint);
 
-    public void startServer() throws DeploymentException;
+    void startServer() throws DeploymentException;
 
-    public void stopServer();
+    void stopServer();
 }

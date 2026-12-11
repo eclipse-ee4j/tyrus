@@ -30,54 +30,50 @@
     <packaging>bundle</packaging>
 
     <dependencies>
-        <!-- Jakarta EE APIs -->
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.cdi</groupId>
             <artifactId>jakarta.cdi-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.ejb</groupId>
             <artifactId>jakarta.ejb-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
             <artifactId>jakarta.xml.bind-api</artifactId>
-            <scope>provided</scope>
         </dependency>
-        
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
+        </dependency>
+
         <dependency>
             <groupId>org.glassfish.grizzly</groupId>
             <artifactId>grizzly-framework</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.glassfish.grizzly</groupId>
             <artifactId>grizzly-http-server</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-container-glassfish-ejb</artifactId>
-            <scope>provided</scope>
         </dependency>
+
         <dependency>
             <groupId>org.osgi</groupId>
-            <artifactId>org.osgi.core</artifactId>
-            <scope>provided</scope>
+            <artifactId>osgi.core</artifactId>
         </dependency>
     </dependencies>
 
     <build>
         <resources>
             <resource>
-                <directory>${basedir}/target/src/main/resources</directory>
+                <directory>${project.build.directory}/src/main/resources</directory>
             </resource>
             <resource>
                 <directory>${basedir}/src/main/resources</directory>
@@ -92,24 +88,6 @@
         </resources>
         <plugins>
             <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>build-helper-maven-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>add-source</goal>
-                        </goals>
-                        <configuration>
-                            <sources>
-                                <source>${gen-src-dir}</source>
-                            </sources>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
                     <execution>
@@ -119,103 +97,72 @@
                             <goal>unpack</goal>
                         </goals>
                         <configuration>
+                            <excludes>**/module-info.java,META-INF/services/**,META-INF/versions/**</excludes>
+                            <outputDirectory>${gen-src-dir}</outputDirectory>
                             <artifactItems>
                                 <artifactItem>
                                     <groupId>jakarta.websocket</groupId>
                                     <artifactId>jakarta.websocket-api</artifactId>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>jakarta.websocket</groupId>
                                     <artifactId>jakarta.websocket-client-api</artifactId>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-core</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>META-INF/versions/21/**/*.java,**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-client</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-server</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-container-glassfish-cdi</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>META-INF/services/org.glassfish.tyrus.core.ComponentProvider,**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-container-glassfish-ejb</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>META-INF/services/org.glassfish.tyrus.core.ComponentProvider,**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-container-grizzly-client</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-container-grizzly-server</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-container-servlet</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                                 <artifactItem>
                                     <groupId>org.glassfish.tyrus</groupId>
                                     <artifactId>tyrus-spi</artifactId>
                                     <version>${project.version}</version>
                                     <classifier>sources</classifier>
-                                    <overWrite>false</overWrite>
-                                    <outputDirectory>${gen-src-dir}</outputDirectory>
-                                    <excludes>**/module-info.java</excludes>
                                 </artifactItem>
                             </artifactItems>
                         </configuration>
@@ -237,23 +184,41 @@
                         </Implementation-Version>
                         <Extension-Name>${project.artifactId}</Extension-Name>
                         <Export-Package>
-                            jakarta.websocket.*;version=${websocket-api.version},
-                            org.glassfish.tyrus.*;version=${project.version}
+                            jakarta.websocket.*;version="${websocket-api.version.min}",
+                            org.glassfish.tyrus.*,
+                            *
                         </Export-Package>
                         <Import-Package>
-                            jakarta.servlet.*;version="[5.0,7)",
-                            jakarta.enterprise.context.spi;version="[3.0,5)",
-                            jakarta.enterprise.inject.spi;version="[3.0,5)",
-                            jakarta.xml.bind.*;version="[3.0,5)",
-                            org.glassfish.grizzly.*;version="3",
-                            *
+                            jakarta.ejb.*;version="4",
+                            jakarta.enterprise.context.spi;version="${cdi-api.version.min}",
+                            jakarta.enterprise.inject.spi;version="${cdi-api.version.min}",
+                            jakarta.inject;version="${inject-api.version.min}",
+                            jakarta.servlet.*;version="${servlet-api.version.min}",
+                            jakarta.xml.bind.*;version="${jaxb.api.version.min}",
+                            org.glassfish.grizzly.*;version="${grizzly.version.min}"
                         </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>
                 </configuration>
             </plugin>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>build-helper-maven-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>add-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${gen-src-dir}</source>
+                            </sources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <configuration>
                     <failOnError>false</failOnError>
@@ -262,9 +227,4 @@
             </plugin>
         </plugins>
     </build>
-
-    <properties>
-        <gen-src-dir>${basedir}/target/src/main/java</gen-src-dir>
-    </properties>
-
 </project>

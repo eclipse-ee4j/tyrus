@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,25 +17,25 @@
 
 package org.glassfish.tyrus.tests.qa.lifecycle;
 
-import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import jakarta.websocket.CloseReason;
 import jakarta.websocket.EndpointConfig;
 import jakarta.websocket.RemoteEndpoint;
 import jakarta.websocket.Session;
 
-import org.glassfish.tyrus.tests.qa.regression.Issue;
+import java.io.IOException;
+import java.lang.reflect.InvocationTargetException;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import org.glassfish.tyrus.tests.qa.regression.IssueTests;
-import org.glassfish.tyrus.tests.qa.tools.IssueManipulator;
 import org.glassfish.tyrus.tests.qa.tools.SessionController;
 
 /**
  * @author Michal Čonos
  */
-abstract public class SessionLifeCycle<T> {
+public abstract class SessionLifeCycle<T> {
+
+    private static final String MSG_GOING_ON_ERROR = "going onError";
 
     public SessionLifeCycle(boolean partial) {
         this.partialMessageHandler = partial;
@@ -44,17 +45,17 @@ abstract public class SessionLifeCycle<T> {
     private SessionController sc;
     protected static final Logger logger = Logger.getLogger(SessionLifeCycle.class.getCanonicalName());
 
-    abstract public void onServerMessageHandler(T message, Session session) throws IOException;
+    public abstract void onServerMessageHandler(T message, Session session) throws IOException;
 
-    abstract public void onServerMessageHandler(T message, Session session, boolean last) throws IOException;
+    public abstract void onServerMessageHandler(T message, Session session, boolean last) throws IOException;
 
-    abstract public void onClientMessageHandler(T message, Session session) throws IOException;
+    public abstract void onClientMessageHandler(T message, Session session) throws IOException;
 
-    abstract public void onClientMessageHandler(T message, Session session, boolean last) throws IOException;
+    public abstract void onClientMessageHandler(T message, Session session, boolean last) throws IOException;
 
-    abstract public void startTalk(Session s) throws IOException;
+    public abstract void startTalk(Session s) throws IOException;
 
-    abstract public void startTalkPartial(Session s) throws IOException;
+    public abstract void startTalkPartial(Session s) throws IOException;
 
     public void setSessionController(SessionController sc) {
         this.sc = sc;
@@ -81,25 +82,26 @@ abstract public class SessionLifeCycle<T> {
             sc.setState("server.TYRUS104");
         }
 
-        if (reason != null && reason.getCloseCode().equals(CloseReason.CloseCodes.GOING_AWAY) &&
-                reason.getReasonPhrase() != null && reason.getReasonPhrase().equals("Going away")) {
+        if (reason != null && reason.getCloseCode().equals(CloseReason.CloseCodes.GOING_AWAY)
+            && reason.getReasonPhrase() != null && reason.getReasonPhrase().equals("Going away")) {
             sc.serverOnClose();
+            return;
         }
-        throw new MyException("going onError");
+        throw new MyException(MSG_GOING_ON_ERROR);
     }
 
     private boolean checkError(Throwable thr) {
         // Programmatic Case
-        if (thr instanceof RuntimeException && thr.getMessage() != null && "going onError".equals(thr.getMessage())) {
+        if (thr instanceof MyException && thr.getMessage() != null && MSG_GOING_ON_ERROR.equals(thr.getMessage())) {
             return true;
         }
         // Annotated case - see TYRUS-94
         if (thr instanceof InvocationTargetException) {
             logger.log(Level.INFO, "TYRUS-94: should be runtime exception!");
             Throwable cause = thr.getCause();
-            boolean res = cause instanceof RuntimeException && cause.getMessage() != null &&
-                    "going onError".equals(cause.getMessage());
-            logger.log(Level.INFO, "At least RuntimeException", thr);
+            boolean res = cause instanceof MyException && cause.getMessage() != null
+                && MSG_GOING_ON_ERROR.equals(cause.getMessage());
+            logger.log(Level.INFO, "At least RuntimeException", cause);
             logger.log(Level.INFO, "RuntimeException.getMessage()=={0}", cause.getMessage());
             return res;
         }
@@ -107,7 +109,7 @@ abstract public class SessionLifeCycle<T> {
     }
 
     public void onServerError(Session s, Throwable thr) {
-        logger.log(Level.INFO, "onServerError:", thr);
+        logger.log(Level.FINE, "onServerError:", thr);
 
         if (checkError(thr)) {
             sc.serverOnError(thr);

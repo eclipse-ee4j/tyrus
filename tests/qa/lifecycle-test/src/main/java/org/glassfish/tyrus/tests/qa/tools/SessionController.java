@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,6 +17,8 @@
 
 package org.glassfish.tyrus.tests.qa.tools;
 
+import jakarta.websocket.Session;
+
 import java.io.BufferedReader;
 import java.io.File;
 import java.io.FileReader;
@@ -23,10 +26,6 @@ import java.io.IOException;
 import java.io.PrintWriter;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import jakarta.websocket.Session;
-
-import org.glassfish.tyrus.tests.qa.lifecycle.LifeCycleDeployment;
 
 /**
  * @author Michal Čonos
@@ -97,29 +96,24 @@ public class SessionController {
     }
 
     public static synchronized void setState(String customState) {
-        try {
-            PrintWriter wr = new PrintWriter(getId());
+        try (PrintWriter wr = new PrintWriter(getId())) {
             wr.println(customState);
-            wr.close();
-        } catch (IOException ex) {
-            ex.printStackTrace();
+        } catch (IOException e) {
+            throw new IllegalStateException(e);
         }
-        logger.log(Level.INFO, "setState: {0}: {1}", new Object[]{getId(), customState});
-        //client.setSessionStatus(getId(), customState);
+        logger.log(Level.INFO, "setState written: {0}: {1}", new Object[]{getId(), customState});
     }
 
     public static synchronized String getState() {
         String state;
-        try {
-            BufferedReader br = new BufferedReader(new FileReader(getId()));
+        try (BufferedReader br = new BufferedReader(new FileReader(getId()))) {
             state = br.readLine();
-
         } catch (Exception ex) {
             state = "null";
             //ex.printStackTrace();
-            logger.log(Level.WARNING, "getState:", ex.getMessage());
+            logger.log(Level.WARNING, "getState result:", ex.getMessage());
         }
-        
+
         /*
         try {
             state  = client.getSessionStatus(getId());
@@ -135,7 +129,7 @@ public class SessionController {
             state="null";
         }
         */
-        logger.log(Level.INFO, "getState: {0}: {1}", new Object[]{getId(), state});
+        logger.log(Level.INFO, "getState finished: {0}: {1}", new Object[]{getId(), state});
         return state;
     }
 

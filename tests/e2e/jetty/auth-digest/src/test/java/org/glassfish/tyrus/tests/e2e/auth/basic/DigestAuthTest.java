@@ -54,19 +54,15 @@ public class DigestAuthTest extends TestContainer {
     }
 
     @Test
-    public void testAuthorizationSuccessAuthConfig() throws DeploymentException, InterruptedException, IOException,
-            AuthenticationException {
-        final AuthConfig authConfig = AuthConfig.Builder.create().build();
-
+    public void testAuthorizationSuccessAuthConfig() throws Exception {
+        System.out.println("START of testAuthorizationSuccessAuthConfig");
         final CountDownLatch messageLatch = new CountDownLatch(1);
-
-        final ClientManager client = createClient();
-
         final ClientEndpointConfig cec = ClientEndpointConfig.Builder.create().build();
 
+        final ClientManager client = createClient();
         client.getProperties().put(ClientProperties.CREDENTIALS, new Credentials("ws_user", "password"));
-        client.getProperties().put(ClientProperties.AUTH_CONFIG, authConfig);
-
+        client.getProperties().put(ClientProperties.AUTH_CONFIG, AuthConfig.Builder.create().build());
+        client.getProperties().put(ClientProperties.LOG_HTTP_UPGRADE, true);
         client.connectToServer(new Endpoint() {
             @Override
             public void onOpen(Session session, EndpointConfig EndpointConfig) {
@@ -82,8 +78,12 @@ public class DigestAuthTest extends TestContainer {
 
                     session.getBasicRemote().sendText("Do or do not, there is no try.");
                 } catch (IOException e) {
-                    // do nothing
+                    e.printStackTrace();
                 }
+            }
+            @Override
+            public void onError(Session session, Throwable thr) {
+                thr.printStackTrace();
             }
         }, cec, getURI(DigestAuthEchoEndpoint.class.getAnnotation(ServerEndpoint.class).value(), SCHEME));
 
@@ -92,17 +92,14 @@ public class DigestAuthTest extends TestContainer {
     }
 
     @Test
-    public void testAuthorizationSuccessCredentials() throws DeploymentException, InterruptedException, IOException,
-            AuthenticationException {
-
+    public void testAuthorizationSuccessCredentials() throws Exception {
+        System.out.println("START of testAuthorizationSuccessCredentials");
         final CountDownLatch messageLatch = new CountDownLatch(1);
-
-        final ClientManager client = createClient();
-
         final ClientEndpointConfig cec = ClientEndpointConfig.Builder.create().build();
 
+        final ClientManager client = createClient();
         client.getProperties().put(ClientProperties.CREDENTIALS, new Credentials("ws_user", "password"));
-
+        client.getProperties().put(ClientProperties.LOG_HTTP_UPGRADE, true);
         client.connectToServer(new Endpoint() {
             @Override
             public void onOpen(Session session, EndpointConfig EndpointConfig) {
@@ -118,8 +115,12 @@ public class DigestAuthTest extends TestContainer {
 
                     session.getBasicRemote().sendText("Do or do not, there is no try.");
                 } catch (IOException e) {
-                    // do nothing
+                    e.printStackTrace();
                 }
+            }
+            @Override
+            public void onError(Session session, Throwable thr) {
+                thr.printStackTrace();
             }
         }, cec, getURI(DigestAuthEchoEndpoint.class.getAnnotation(ServerEndpoint.class).value(), SCHEME));
 

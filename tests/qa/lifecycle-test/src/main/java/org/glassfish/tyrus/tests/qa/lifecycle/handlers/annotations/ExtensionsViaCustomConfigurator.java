@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -44,7 +45,7 @@ public class ExtensionsViaCustomConfigurator {
 
     @ServerEndpoint(value = LifeCycleDeployment.LIFECYCLE_ENDPOINT_PATH,
             configurator = CustomConfiguratorProtocols.class)
-    static public class Server extends AnnotatedEndpoint {
+    public static class Server extends AnnotatedEndpoint {
 
         @Override
         public void createLifeCycle() {
@@ -68,7 +69,7 @@ public class ExtensionsViaCustomConfigurator {
             super.onOpen(session, ec);
             lifeCycle.onServerOpen(session, ec);
             logger.log(Level.INFO, "lifeCycle={0}", lifeCycle.toString());
-            logger.log(Level.INFO, "extendsion={0}", ((ServerEndpointConfig) ec).getExtensions());
+            logger.log(Level.INFO, "extensions={0}", ((ServerEndpointConfig) ec).getExtensions());
             checkExtensions(session);
         }
 
@@ -92,13 +93,14 @@ public class ExtensionsViaCustomConfigurator {
     }
 
     @ClientEndpoint
-    static public class Client extends AnnotatedEndpoint {
+    public static class Client extends AnnotatedEndpoint {
 
         @Override
         public void createLifeCycle() {
             lifeCycle = new StringSessionImpl(false);
         }
 
+        @Override
         @OnOpen
         public void onOpen(Session session, EndpointConfig ec) {
             if (this.session == null) {

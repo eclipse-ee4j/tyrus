@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,24 +17,20 @@
 
 package org.glassfish.tyrus.tests.qa.regression;
 
-import java.io.File;
-import java.io.IOException;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import jakarta.websocket.CloseReason;
-import jakarta.websocket.Session;
-
-import org.glassfish.tyrus.tests.qa.lifecycle.MyException;
-import org.glassfish.tyrus.tests.qa.tools.Misc;
-import org.glassfish.tyrus.tests.qa.tools.SerializationToolkit;
 
 /**
  * @author Michal Čonos
  */
 public class Issue implements java.io.Serializable {
 
-    public enum IssueId {TYRUS_101, TYRUS_104, TYRUS_94, TYRUS_93}
+    public enum IssueId {
+        TYRUS_101,
+        TYRUS_104,
+        TYRUS_94,
+        TYRUS_93
+    }
 
     private static final Logger logger = Logger.getLogger(Issue.class.getCanonicalName());
     private IssueId id;

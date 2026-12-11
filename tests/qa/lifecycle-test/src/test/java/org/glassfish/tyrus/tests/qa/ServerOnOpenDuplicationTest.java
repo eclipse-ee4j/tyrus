@@ -33,6 +33,6 @@ public class ServerOnOpenDuplicationTest extends AbstractLifeCycleTestBase {
     public void testServerOnOpenDuplication() throws DeploymentException, IOException {
         IssueManipulator.disableAll();
         multipleDeployment(ServerOnOpenDuplication.Server.class, ServerOnOpenDuplication.Client.class,
-                           "Multiple methods using @OnOpen annotation");
+                           "Multiple methods using OnOpen annotation");
     }
 }

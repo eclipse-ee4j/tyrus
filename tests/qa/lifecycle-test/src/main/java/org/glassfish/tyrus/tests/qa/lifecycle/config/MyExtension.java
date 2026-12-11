@@ -33,13 +33,13 @@ public class MyExtension implements Extension {
     String name;
     Map<String, String> map;
 
-    public MyExtension(String name, Map map) {
+    public MyExtension(String name, Map<String, String> map) {
         this.name = name;
         this.map = map;
     }
 
     public MyExtension(String name, String param, String value) {
-        Map params = new HashMap();
+        Map<String, String> params = new HashMap<>();
         params.put(param, value);
         this.map = params;
     }

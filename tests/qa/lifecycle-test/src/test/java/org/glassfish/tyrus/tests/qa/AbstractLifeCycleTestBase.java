@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2012, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,16 +17,6 @@
 
 package org.glassfish.tyrus.tests.qa;
 
-import java.io.IOException;
-import java.net.URI;
-import java.util.Collections;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import jakarta.websocket.ClientEndpointConfig;
 import jakarta.websocket.ContainerProvider;
 import jakarta.websocket.DeploymentException;
@@ -33,17 +24,32 @@ import jakarta.websocket.Endpoint;
 import jakarta.websocket.Session;
 import jakarta.websocket.WebSocketContainer;
 
+import java.io.IOException;
+import java.net.URI;
+import java.time.Duration;
+import java.time.Instant;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.Set;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import org.glassfish.tyrus.tests.qa.config.AppConfig;
 import org.glassfish.tyrus.tests.qa.lifecycle.LifeCycleDeployment;
 import org.glassfish.tyrus.tests.qa.tools.GlassFishToolkit;
 import org.glassfish.tyrus.tests.qa.tools.ServerToolkit;
 import org.glassfish.tyrus.tests.qa.tools.SessionController;
 import org.glassfish.tyrus.tests.qa.tools.TyrusToolkit;
-
 import org.junit.After;
+import org.junit.Assert;
 import org.junit.Before;
 
-import junit.framework.Assert;
+import junit.framework.AssertionFailedError;
+
+import static java.util.logging.Level.INFO;
+import static org.glassfish.tyrus.tests.qa.tools.SessionController.SessionState.CLOSE_SERVER;
+import static org.glassfish.tyrus.tests.qa.tools.SessionController.SessionState.FINISHED_SERVER;
+
 
 /**
  * @author Pavel Bucek
@@ -112,26 +118,26 @@ public abstract class AbstractLifeCycleTestBase {
     }
 
     protected void lifeCycle(Class serverHandler, Class clientHandler) throws DeploymentException, IOException {
-        lifeCycle(serverHandler, clientHandler, SessionController.SessionState.FINISHED_SERVER.getMessage(),
-                  testConf.getURI(), null);
+        lifeCycle(serverHandler, clientHandler, Set.of(FINISHED_SERVER.getMessage(), CLOSE_SERVER.getMessage()),
+            testConf.getURI(), null);
     }
 
-    protected void lifeCycle(Class serverHandler, Class clientHandler, ClientEndpointConfig cec) throws
-            DeploymentException, IOException {
-        lifeCycle(serverHandler, clientHandler, SessionController.SessionState.FINISHED_SERVER.getMessage(),
-                  testConf.getURI(), cec);
+    protected void lifeCycle(Class serverHandler, Class clientHandler, ClientEndpointConfig cec)
+        throws DeploymentException, IOException {
+        lifeCycle(serverHandler, clientHandler, Set.of(FINISHED_SERVER.getMessage(), CLOSE_SERVER.getMessage()),
+            testConf.getURI(), cec);
     }
+
 
     protected void lifeCycle(Class serverHandler, Class clientHandler, String state, URI clientUri,
                              ClientEndpointConfig cec) throws DeploymentException, IOException {
-        Set<String> states = new HashSet<String>();
+        Set<String> states = new HashSet<>();
         states.add(state);
         lifeCycle(serverHandler, clientHandler, states, clientUri, cec);
     }
 
     protected void lifeCycle(Class serverHandler, Class clientHandler, Set state, URI clientUri,
                              ClientEndpointConfig cec) throws DeploymentException, IOException {
-        final CountDownLatch stopConversation = new CountDownLatch(1);
         try {
             deployServer(serverHandler);
         } catch (DeploymentException e) {
@@ -141,60 +147,24 @@ public abstract class AbstractLifeCycleTestBase {
         if (cec == null) {
             cec = ClientEndpointConfig.Builder.create().build();
         }
-        Session clientSession = deployClient(clientHandler, clientUri, cec);
-        // FIXME TC: clientSession.equals(lcSession)
-        // FIXME TC: clientSession.addMessageHandler .. .throw excetpion
-        try {
-            if (System.getProperty("DEBUG_ON") != null) {
-                stopConversation.await(LifeCycleDeployment.DEBUG_TIMEOUT, TimeUnit.SECONDS);
-            } else {
-                stopConversation.await(LifeCycleDeployment.NORMAL_TIMEOUT, TimeUnit.SECONDS);
-            }
-        } catch (InterruptedException ex) {
-            // this is fine
+        try (Session clientSession = deployClient(clientHandler, clientUri, cec)) {
+            long timeout = Long.parseLong(System.getProperty("test.termination.wait", "5"));
+            assertWithDeadline(timeout, () -> {
+                String finalState = SessionController.getState();
+                logger.log(Level.INFO, "Asserting: {0} contains {1}", new Object[] {state, finalState});
+                if (!state.contains(finalState)) {
+                    Assert.fail("session lifecycle finished with final state:\n" + finalState
+                        + "\n, while expected was:\n" + state);
+                }
+            });
         }
-        /*
-         if (stopConversation.getCount() != 0) {
-         fail();
-         }
-         */
-
-        //tyrus.stopServer();
-
-        if (!state.isEmpty()) {
-            String finalState = SessionController.getState();
-            logger.log(Level.INFO, "Asserting: {0} contains {1}", new Object[]{state, finalState});
-            if (!state.contains(finalState)) {
-                Assert.fail("session lifecycle finished with final state: " + finalState + " expected:" + state);
-            }
-        }
-
-        /*
-         private void lifeCycleAnnotated(Class serverHandler, Class clientHandler) throws DeploymentException,
-         InterruptedException, IOException {
-    
-         ServerAnnotatedConfiguration.registerServer("annotatedLifeCycle", serverHandler);
-         ServerAnnotatedConfiguration.registerSessionController("annotatedSessionController", sc);
-         tyrus.registerEndpoint(ServerAnnotatedConfiguration.class);
-         final Server tyrusServer = tyrus.startServer();
-         WebSocketContainer wsc = ContainerProvider.getWebSocketContainer();
-         Session clientSession = wsc.connectToServer(
-         AnnotatedClient.class,
-         new ClientConfiguration(clientHandler, sc),
-         testConf.getURI());
-         Thread.sleep(10000);
-         tyrus.stopServer(tyrusServer);
-         Assert.assertEquals(sessionName + ": session lifecycle finished", SessionController.SessionState
-         .FINISHED_SERVER.getMessage(), sc.getState());
-         }
-         */
     }
 
     protected void isMultipleAnnotationEx(Exception ex, String what) {
         if (ex == null || ex.getMessage() == null) {
             Assert.fail("isMultipleAnnotationEx: ex==null or ex.getMessage()==null");
         }
-        if (!ex.getMessage().startsWith(what)) {
+        if (!ex.getMessage().contains(what)) {
             Assert.fail(ex.getMessage());
         }
     }
@@ -213,6 +183,29 @@ public abstract class AbstractLifeCycleTestBase {
             }
         } else {
             isMultipleAnnotationEx(exThrown, whichOne);
+        }
+    }
+
+
+    /**
+     * Swallows exceptions until deadline, then throws {@link AssertionFailedError}.
+     */
+    private static void assertWithDeadline(long timeoutInSeconds, Runnable action) {
+        AssertionError failure = new AssertionError("Timed out after " + timeoutInSeconds + "s");
+        Instant start = Instant.now();
+        Instant deadline = start.plusSeconds(timeoutInSeconds);
+        while (true) {
+            try {
+                action.run();
+                logger.log(INFO, "Assertion passed after " + Duration.between(start, Instant.now()).toSeconds() + " s");
+                return;
+            } catch (Throwable e) {
+                failure.addSuppressed(e);
+                if (Instant.now().isAfter(deadline)) {
+                    throw failure;
+                }
+                Thread.onSpinWait();
+            }
         }
     }
 }

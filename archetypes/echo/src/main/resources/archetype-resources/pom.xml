@@ -1,5 +1,5 @@
 <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
 
     <modelVersion>4.0.0</modelVersion>
 
@@ -15,7 +15,7 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
-                <version>${maven.war.plugin.version}</version>
+                <version>\${maven.war.plugin.version}</version>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
                 </configuration>
@@ -23,11 +23,9 @@
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-compiler-plugin</artifactId>
-                <version>${maven.compiler.plugin.version}</version>
+                <version>\${maven.compiler.plugin.version}</version>
                 <inherited>true</inherited>
                 <configuration>
-                    <source>${java.version}</source>
-                    <target>${java.version}</target>
                     <showWarnings>false</showWarnings>
                     <fork>false</fork>
                 </configuration>
@@ -51,27 +49,30 @@
         <dependency>
             <groupId>jakarta.websocket</groupId>
             <artifactId>jakarta.websocket-api</artifactId>
-            <version>${websocket-api.version}</version>
+            <version>\${websocket-api.version}</version>
         </dependency>
         <dependency>
             <groupId>jakarta.websocket</groupId>
             <artifactId>jakarta.websocket-client-api</artifactId>
-            <version>${websocket-api.version}</version>
+            <version>\${websocket-api.version}</version>
         </dependency>
 
         <!-- adds dependency on grizzly based client and server container - just for tests -->
         <dependency>
             <groupId>org.glassfish.tyrus.tests</groupId>
             <artifactId>tyrus-test-tools</artifactId>
+            <version>\${tyrus.version}</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
     <properties>
-        <websocket-api.version>2.3.0-M2</websocket-api.version>
-        <java.version>21</java.version>
+        <websocket-api.version>${websocket-api.version}</websocket-api.version>
         <tyrus.version>${project.version}</tyrus.version>
+
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <maven.compiler.plugin.version>3.15.0</maven.compiler.plugin.version>
-        <maven.war.plugin.version>3.5.1</maven.war.plugin.version>
+
+        <maven.compiler.plugin.version>${maven.compiler.plugin.version}</maven.compiler.plugin.version>
+        <maven.compiler.release>${maven.compiler.release}</maven.compiler.release>
+        <maven.war.plugin.version>${maven.war.plugin.version}</maven.war.plugin.version>
     </properties>
 </project>

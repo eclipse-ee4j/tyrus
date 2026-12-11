@@ -66,19 +66,19 @@
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
-                <tyrus.test.port2>8026</tyrus.test.port2>
+                <tyrus.test.port2>18026</tyrus.test.port2>
             </properties>
             <build>
                 <pluginManagement>
                     <plugins>
                         <plugin>
-                            <groupId>org.eclipse.jetty</groupId>
-                            <artifactId>jetty-maven-plugin</artifactId>
-                            <version>11.0.26</version>
+                            <groupId>org.eclipse.jetty.ee11</groupId>
+                            <artifactId>jetty-ee11-maven-plugin</artifactId>
+                            <version>12.1.15</version>
                             <configuration>
                                 <stopPort>${tyrus.test.port2}</stopPort>
                                 <stopKey>STOP</stopKey>
-                                <stopWait>5</stopWait>
+                                <stopWait>10</stopWait>
                                 <webApp>
                                     <contextPath>/</contextPath>
                                 </webApp>
