@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2012, 2025 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2012, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -699,6 +699,14 @@ public final class ProtocolHandler {
                         byte lengthCode = buffer.get();
 
                         parsingState.masked = (lengthCode & 0x80) == 0x80;
+                        // RFC 6455, chapter 5.1 - client to server frames are masked, the other
+                        // direction is not.
+                        if (!client && !parsingState.masked) {
+                            throw new ProtocolException(LocalizationMessages.UNMASKED_CLIENT_FRAME());
+                        }
+                        if (client && parsingState.masked) {
+                            throw new ProtocolException(LocalizationMessages.MASKED_SERVER_FRAME());
+                        }
                         parsingState.masker = new Masker(buffer);
                         if (parsingState.masked) {
                             lengthCode ^= 0x80;
