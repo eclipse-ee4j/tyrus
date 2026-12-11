@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,6 +17,11 @@
 
 package org.glassfish.tyrus.tests.qa.tools;
 
+import jakarta.websocket.ClientEndpoint;
+import jakarta.websocket.DeploymentException;
+import jakarta.websocket.server.ServerApplicationConfig;
+import jakarta.websocket.server.ServerEndpoint;
+
 import java.io.File;
 import java.io.IOException;
 import java.net.MalformedURLException;
@@ -24,7 +30,6 @@ import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.nio.file.attribute.FileAttribute;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
@@ -34,20 +39,13 @@ import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import jakarta.websocket.ClientEndpoint;
-import jakarta.websocket.DeploymentException;
-import jakarta.websocket.server.ServerApplicationConfig;
-import jakarta.websocket.server.ServerEndpoint;
-
-import org.glassfish.tyrus.tests.qa.config.AppConfig;
-
-import org.glassfish.embeddable.archive.ScatteredArchive;
-
 import org.apache.commons.exec.CommandLine;
 import org.apache.commons.exec.DefaultExecutor;
 import org.apache.commons.exec.ExecuteException;
 import org.apache.commons.io.FileUtils;
 import org.apache.commons.io.FilenameUtils;
+import org.glassfish.embeddable.archive.ScatteredArchive;
+import org.glassfish.tyrus.tests.qa.config.AppConfig;
 
 /**
  * @author Michal Conos
@@ -56,10 +54,10 @@ public class GlassFishToolkit implements ServerToolkit {
 
     private String installRoot;
     private ScatteredArchive deploy;
-    private final static Logger logger = Logger.getLogger(GlassFishToolkit.class.getName());
+    private static final Logger logger = Logger.getLogger(GlassFishToolkit.class.getName());
     private static final String glassfishWeb =
-            "<!DOCTYPE glassfish-web-app PUBLIC \"-//GlassFish.org//DTD GlassFish Application Server 3.1 Servlet 3" +
-                    ".0//EN\" \"http://glassfish.org/dtds/glassfish-web-app_3_0-1.dtd\">"
+            "<!DOCTYPE glassfish-web-app PUBLIC \"-//GlassFish.org//DTD GlassFish Application Server 3.1 Servlet 3"
+                    + ".0//EN\" \"http://glassfish.org/dtds/glassfish-web-app_3_0-1.dtd\">"
                     + "<glassfish-web-app error-url=\"\">"
                     + "<context-root>%s</context-root>"
                     + "<class-loader delegate=\"true\"/>"
@@ -78,15 +76,15 @@ public class GlassFishToolkit implements ServerToolkit {
 
     public class Asadmin {
 
-        private final static String ASADMIN_CMD_UNIX = "%s/bin/asadmin %s";
-        private final static String ASADMIN_CMD_WINDOWS = "%s/bin/asadmin.bat %s";
-        private final static String ASADMIN_DEFAULT_DOMAIN = "domain1";
-        private final static String ASADMIN_START_DOMAIN = "start-domain %s";
-        private final static String ASADMIN_STOP_DOMAIN = "stop-domain %s";
-        private final static String ASADMIN_DEPLOY_WAR = "deploy --force=true %s";
-        private final static String ASADMIN_DEPLOY_WAR_PROPS = "deploy --force=true --properties %s=%s %s";
-        private final static String ASADMIN_UNDEPLOY_APP = "undeploy --cascade=true %s";
-        private final static String ASADMIN_LIST_APPS = "list-applications";
+        private static final String ASADMIN_CMD_UNIX = "%s/bin/asadmin %s";
+        private static final String ASADMIN_CMD_WINDOWS = "%s/bin/asadmin.bat %s";
+        private static final String ASADMIN_DEFAULT_DOMAIN = "domain1";
+        private static final String ASADMIN_START_DOMAIN = "start-domain %s";
+        private static final String ASADMIN_STOP_DOMAIN = "stop-domain %s";
+        private static final String ASADMIN_DEPLOY_WAR = "deploy --force=true %s";
+        private static final String ASADMIN_DEPLOY_WAR_PROPS = "deploy --force=true --properties %s=%s %s";
+        private static final String ASADMIN_UNDEPLOY_APP = "undeploy --cascade=true %s";
+        private static final String ASADMIN_LIST_APPS = "list-applications";
 
         private boolean onWindows() {
             return System.getProperty("os.name").startsWith("Windows");

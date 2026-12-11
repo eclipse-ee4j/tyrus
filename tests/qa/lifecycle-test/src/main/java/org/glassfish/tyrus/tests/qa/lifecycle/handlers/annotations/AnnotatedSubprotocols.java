@@ -50,7 +50,7 @@ public class AnnotatedSubprotocols {
                     "mikc22", "mikc23", "mikc24.111", "mikc25/0", "mikc26-0", "mikc27+0", "mikc28*9", "mikc291",
                     "mikc10", "mikc10"
             })
-    static public class Server extends AnnotatedEndpoint {
+    public static class Server extends AnnotatedEndpoint {
 
         @Override
         public void createLifeCycle() {
@@ -127,7 +127,7 @@ public class AnnotatedSubprotocols {
                     "mikc4.111", "mikc5/0", "mikc6-0", "mikc7+0", "mikc8*9", "mikc91", "mikc10"
             }
     )
-    static public class Client extends AnnotatedEndpoint {
+    public static class Client extends AnnotatedEndpoint {
 
         @Override
         public void createLifeCycle() {

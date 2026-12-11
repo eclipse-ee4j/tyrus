@@ -25,12 +25,14 @@ import org.glassfish.tyrus.tests.qa.SeleniumToolkit.Browser;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.DisabledIfSystemProperty;
 
 import static java.util.logging.Level.INFO;
 
 /**
  * @author Michal Čonos
  */
+@DisabledIfSystemProperty(named = "disableBrowserIT", matches = ".*")
 public class BrowserIT {
 
     private static final Logger LOG = Logger.getLogger(BrowserIT.class.getCanonicalName());

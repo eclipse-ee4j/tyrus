@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2013, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -33,6 +34,6 @@ public class ClientOnCloseDuplicationTest extends AbstractLifeCycleTestBase {
     public void testClientOnCloseDuplication() throws DeploymentException, IOException {
         IssueManipulator.disableAll();
         multipleDeployment(ClientOnCloseDuplication.Server.class, ClientOnCloseDuplication.Client.class,
-                           "Multiple methods using @OnClose annotation");
+                           "Multiple methods using OnClose annotation in class");
     }
 }

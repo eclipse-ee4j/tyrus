@@ -118,9 +118,7 @@ public class AppConfig {
     }
 
     public static AppServer getWebSocketContainer() {
-        Map<String, String> runtimeEnv = System.getenv();
-        Properties props = System.getProperties();
-        if (props != null && props.containsKey("com.sun.aas.installRoot")) {
+        if (System.getProperty("glassfish.home") != null) {
             return AppServer.GLASSFISH;
         }
         //props.list(System.out);
