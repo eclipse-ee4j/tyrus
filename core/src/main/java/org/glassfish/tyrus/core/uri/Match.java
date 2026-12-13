@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013, 2017 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2013, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -169,12 +169,12 @@ public class Match {
                 String requestSegment = requestPathSegments.get(i).getPath();
                 String endpointSegment = endpointPathSegments.get(i).getPath();
 
-                if (requestSegment.equals(endpointSegment)) {
-                    somethingMatched = true;
-                    // continue...
-                } else if (isVariable(endpointSegment)) {
+                if (isVariable(endpointSegment)) {
                     somethingMatched = true;
                     m.addParameter(getVariableName(endpointSegment), requestSegment, i);
+                } else if (requestSegment.equals(endpointSegment)) {
+                    somethingMatched = true;
+                    // continue...
                 } else {
                     debugContext.appendTraceMessage(LOGGER, Level.FINE, DebugContext.Type.MESSAGE_IN, "Segment \"",
                                                     endpointSegment, "\" does not match");
