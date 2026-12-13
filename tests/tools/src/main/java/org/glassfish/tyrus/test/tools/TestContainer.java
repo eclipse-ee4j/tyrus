@@ -174,7 +174,11 @@ public class TestContainer {
                 port = -1;
             }
 
-            return new URI(currentScheme, null, getHost(), port, contextPath + endpointPath, null, null);
+            final int queryIndex = endpointPath.indexOf('?');
+            final String path = queryIndex == -1 ? endpointPath : endpointPath.substring(0, queryIndex);
+            final String query = queryIndex == -1 ? null : endpointPath.substring(queryIndex + 1);
+
+            return new URI(currentScheme, null, getHost(), port, contextPath + path, query, null);
         } catch (URISyntaxException e) {
             e.printStackTrace();
             return null;
