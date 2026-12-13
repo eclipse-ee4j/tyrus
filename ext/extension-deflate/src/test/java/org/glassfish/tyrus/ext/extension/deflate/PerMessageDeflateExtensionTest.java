@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2013, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -44,6 +45,8 @@ import org.glassfish.tyrus.server.TyrusServerConfiguration;
 import org.glassfish.tyrus.test.tools.TestContainer;
 
 import org.junit.Test;
+
+import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.Assert.assertTrue;
 
 /**
@@ -122,7 +125,7 @@ public class PerMessageDeflateExtensionTest extends TestContainer {
             assertTrue(compressionNegotiated);
 
             try {
-                byte[] bytes = "Always pass on what you have learned.".getBytes(Charset.forName("UTF-8"));
+                byte[] bytes = "Always pass on what you have learned.".getBytes(UTF_8);
                 session.getBasicRemote().sendBinary(ByteBuffer.wrap(bytes));
                 session.getBasicRemote().sendBinary(ByteBuffer.wrap(bytes));
                 session.getBasicRemote().sendBinary(ByteBuffer.wrap(bytes));

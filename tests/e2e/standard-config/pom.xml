@@ -31,12 +31,6 @@
 
     <name>Tyrus End-to-End Standard Config Tests</name>
 
-    <properties>
-        <argLine>
-            --add-opens org.glassfish.tyrus.core/org.glassfish.tyrus.core=org.glassfish.tyrus.tests.e2e.stdconfig
-        </argLine>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
@@ -68,16 +62,6 @@
             <groupId>com.sun.xml.bind</groupId>
             <artifactId>jaxb-osgi</artifactId>
         </dependency>
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.boot</groupId>-->
-<!--            <artifactId>spring-boot-starter-websocket</artifactId>-->
-<!--            <scope>test</scope>-->
-<!--        </dependency>-->
-<!--        <dependency>-->
-<!--            <groupId>org.springframework.boot</groupId>-->
-<!--            <artifactId>spring-boot-starter-test</artifactId>-->
-<!--            <scope>test</scope>-->
-<!--        </dependency>-->
     </dependencies>
 
     <profiles>
@@ -89,13 +73,12 @@
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-war-plugin</artifactId>
                         <configuration>
                             <failOnMissingWebXml>false</failOnMissingWebXml>
                             <webResources>
                                 <resource>
-                                    <directory>${basedir}/target/test-classes</directory>
+                                    <directory>${project.build.outputDirectory}</directory>
                                     <targetPath>WEB-INF/classes</targetPath>
                                 </resource>
                             </webResources>

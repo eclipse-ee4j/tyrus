@@ -39,6 +39,7 @@
         <module>plugins</module>
         <module>servlet</module>
         <module>tools</module>
+        <module>qa</module>
     </modules>
 
     <dependencies>
@@ -51,26 +52,20 @@
 
     <profiles>
         <profile>
-            <id>all-tests</id>
-            <activation>
-                <activeByDefault>false</activeByDefault>
-            </activation>
-
-            <modules>
-                <module>qa</module>
-            </modules>
-        </profile>
-        <profile>
             <id>gf-tests</id>
             <activation>
                 <activeByDefault>false</activeByDefault>
             </activation>
-
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <skipExec>true</skipExec>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
                         <configuration>
                             <skipExec>true</skipExec>
                         </configuration>
@@ -83,12 +78,16 @@
             <activation>
                 <activeByDefault>false</activeByDefault>
             </activation>
-
             <build>
                 <plugins>
                     <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
                         <artifactId>maven-surefire-plugin</artifactId>
+                        <configuration>
+                            <skipExec>true</skipExec>
+                        </configuration>
+                    </plugin>
+                    <plugin>
+                        <artifactId>maven-failsafe-plugin</artifactId>
                         <configuration>
                             <skipExec>true</skipExec>
                         </configuration>

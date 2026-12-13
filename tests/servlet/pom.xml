@@ -47,17 +47,7 @@
         <module>maxsessions-per-app</module>
         <module>maxsessions-per-remoteaddr</module>
         <module>debug</module>
+        <module>embedded-glassfish-test</module>
     </modules>
 
-    <!-- chicken egg problem; enable when we have a working GF 9 again
-    <profiles>
-        <profile>
-            <id>JDK21+</id>
-            <activation><jdk>[21,)</jdk></activation>
-            <modules>
-                <module>embedded-glassfish-test</module>
-            </modules>
-        </profile>
-    </profiles>
-    -->
 </project>

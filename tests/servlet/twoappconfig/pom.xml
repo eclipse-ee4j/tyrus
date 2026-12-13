@@ -71,12 +71,15 @@
     <build>
         <plugins>
             <plugin>
-                <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-war-plugin</artifactId>
                 <configuration>
                     <failOnMissingWebXml>false</failOnMissingWebXml>
-                    <packagingExcludes>WEB-INF/lib/tyrus-*.jar, WEB-INF/lib/javax.*.jar, WEB-INF/lib/grizzly-*,
-                        WEB-INF/lib/jakarta.*.jar, WEB-INF/lib
+                    <packagingExcludes>
+                        WEB-INF/lib/tyrus-*.jar,
+                        WEB-INF/lib/javax.*.jar,
+                        WEB-INF/lib/grizzly-*,
+                        WEB-INF/lib/jakarta.*.jar,
+                        WEB-INF/lib
                     </packagingExcludes>
                 </configuration>
             </plugin>

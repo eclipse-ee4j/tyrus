@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2023 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -13,6 +14,7 @@
  *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  */
+
 package org.glassfish.tyrus.test.artifacts;
 
 import org.apache.maven.model.Model;
@@ -27,7 +29,7 @@ import java.util.Properties;
 
 public class ArchetypesTest {
     public static final String[] archetypePoms = {
-            "../../archetypes/echo/src/main/resources/archetype-resources/pom.xml",
+        "../../archetypes/echo/target/classes/archetype-resources/pom.xml",
     };
 
     @Test

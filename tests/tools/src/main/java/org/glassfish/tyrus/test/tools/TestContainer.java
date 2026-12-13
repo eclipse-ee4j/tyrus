@@ -107,6 +107,25 @@ public class TestContainer {
     }
 
     /**
+     * Get port used for creating remote endpoint {@link URI}.
+     * <p>
+     * Can be overridden by {@link TestContainer} descendants.
+     *
+     * @return port used for creating remote endpoint {@link URI}.
+     */
+    protected int getPort2() {
+        final String port = System.getProperty("tyrus.test.port2");
+        if (port != null) {
+            try {
+                return Integer.parseInt(port);
+            } catch (NumberFormatException nfe) {
+                // do nothing
+            }
+        }
+        return getPort() + 1;
+    }
+
+    /**
      * Get the {@link URI} for the {@link ServerEndpoint} annotated class.
      *
      * @param serverClass the annotated class the {@link URI} is computed for.

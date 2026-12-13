@@ -83,7 +83,7 @@ public class BasicAuthTest extends TestContainer {
 
                     session.getBasicRemote().sendText("Do or do not, there is no try.");
                 } catch (IOException e) {
-                    // do nothing
+                    e.printStackTrace();
                 }
             }
         }, cec, getURI(BasicAuthEchoEndpoint.class.getAnnotation(ServerEndpoint.class).value(), SCHEME));
@@ -120,7 +120,7 @@ public class BasicAuthTest extends TestContainer {
 
                     session.getBasicRemote().sendText("Do or do not, there is no try.");
                 } catch (IOException e) {
-                    // do nothing
+                    e.printStackTrace();
                 }
             }
         }, cec, getURI(BasicAuthEchoEndpoint.class.getAnnotation(ServerEndpoint.class).value(), SCHEME));

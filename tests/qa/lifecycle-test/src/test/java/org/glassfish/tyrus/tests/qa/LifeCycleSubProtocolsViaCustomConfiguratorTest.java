@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2013, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -25,6 +26,8 @@ import org.glassfish.tyrus.tests.qa.tools.IssueManipulator;
 
 import org.junit.Test;
 
+import static org.glassfish.tyrus.tests.qa.tools.SessionController.SessionState.*;
+
 /**
  * @author Michal Conos
  */
@@ -33,9 +36,8 @@ public class LifeCycleSubProtocolsViaCustomConfiguratorTest extends AbstractLife
     public void testLifeCycleSubProtocolsViaCustomConfigurator() throws DeploymentException, InterruptedException,
             IOException {
         IssueManipulator.disableAll();
-        lifeCycle(
-                SubprotocolsViaCustomConfigurator.Server.class,
-                SubprotocolsViaCustomConfigurator.Client.class);
+        lifeCycle(SubprotocolsViaCustomConfigurator.Server.class, SubprotocolsViaCustomConfigurator.Client.class,
+           OPEN_CLIENT.getMessage(), testConf.getURI(), null);
 
     }
 }

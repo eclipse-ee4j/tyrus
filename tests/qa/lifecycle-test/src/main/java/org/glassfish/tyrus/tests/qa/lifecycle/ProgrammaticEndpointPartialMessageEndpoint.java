@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,14 +17,14 @@
 
 package org.glassfish.tyrus.tests.qa.lifecycle;
 
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import jakarta.websocket.CloseReason;
 import jakarta.websocket.Endpoint;
 import jakarta.websocket.EndpointConfig;
 import jakarta.websocket.MessageHandler;
 import jakarta.websocket.Session;
+
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 import org.glassfish.tyrus.server.TyrusServerContainer;
 import org.glassfish.tyrus.tests.qa.tools.SessionController;
@@ -31,7 +32,7 @@ import org.glassfish.tyrus.tests.qa.tools.SessionController;
 /**
  * @author Michal Čonos
  */
-abstract public class ProgrammaticEndpointPartialMessageEndpoint<T> extends Endpoint
+public abstract class ProgrammaticEndpointPartialMessageEndpoint<T> extends Endpoint
         implements MessageHandler.Partial<T> {
     private static final Logger logger =
             Logger.getLogger(ProgrammaticEndpointPartialMessageEndpoint.class.getCanonicalName());

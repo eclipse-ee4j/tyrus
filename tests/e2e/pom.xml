@@ -36,18 +36,7 @@
         <module>non-deployable</module>
         <module>standard-config</module>
         <module>jdk8</module>
+        <module>jdk21</module>
         <module>jetty</module>
     </modules>
-
-    <profiles>
-        <profile>
-            <id>JDK21</id>
-            <activation>
-                <jdk>[21,)</jdk>
-            </activation>
-            <modules>
-                <module>jdk21</module>
-            </modules>
-        </profile>
-    </profiles>
 </project>

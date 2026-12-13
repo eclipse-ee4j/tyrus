@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2023 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,31 +17,41 @@
 
 package org.glassfish.tyrus.tests.qa;
 
+import com.google.common.io.Files;
+
 import java.io.File;
 import java.io.IOException;
-import java.text.SimpleDateFormat;
-import java.util.Date;
-import java.util.concurrent.TimeUnit;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalTime;
+import java.util.List;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
-import org.apache.commons.io.FileUtils;
+import org.junit.jupiter.api.function.ThrowingSupplier;
 import org.openqa.selenium.By;
-import org.openqa.selenium.ChromeDriverService;
-import org.openqa.selenium.FirefoxProfile;
-import org.openqa.selenium.InternetExplorerDriverService;
+import org.openqa.selenium.OutputType;
 import org.openqa.selenium.Platform;
-import org.openqa.selenium.SafariDriver;
+import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
-import org.openqa.selenium.firefox.FirefoxBinary;
+import org.openqa.selenium.chrome.ChromeOptions;
+import org.openqa.selenium.chromium.ChromiumDriverLogLevel;
+import org.openqa.selenium.edge.EdgeDriver;
+import org.openqa.selenium.edge.EdgeDriverService;
+import org.openqa.selenium.edge.EdgeOptions;
 import org.openqa.selenium.firefox.FirefoxDriver;
+import org.openqa.selenium.firefox.FirefoxDriverLogLevel;
+import org.openqa.selenium.firefox.FirefoxOptions;
 import org.openqa.selenium.firefox.FirefoxProfile;
-import org.openqa.selenium.ie.InternetExplorerDriver;
-import org.openqa.selenium.ie.InternetExplorerDriverService;
+import org.openqa.selenium.firefox.GeckoDriverService;
 import org.openqa.selenium.safari.SafariDriver;
+import org.opentest4j.AssertionFailedError;
+
+import static java.util.logging.Level.INFO;
 
 
 /**
@@ -49,12 +60,11 @@ import org.openqa.selenium.safari.SafariDriver;
 public class SeleniumToolkit {
 
     enum Browser {
-        FIREFOX, IE, CHROME, SAFARI
+        FIREFOX, EDGE, CHROME, SAFARI
     }
 
-    private final String WIN_FIREFOX_BIN = "C:/Program Files (x86)/Mozilla Firefox/firefox.exe";
-    private static final Logger logger = Logger.getLogger(SeleniumToolkit.class.getCanonicalName());
-    private static List<WebDriver> webDriverInstances = new CopyOnWriteArrayList<WebDriver>();
+    private static final Logger LOG = Logger.getLogger(SeleniumToolkit.class.getCanonicalName());
+    private static List<WebDriver> webDriverInstances = new CopyOnWriteArrayList<>();
     private WebDriver driver;
     private long sleepTime = 500;
 
@@ -63,8 +73,8 @@ public class SeleniumToolkit {
             case FIREFOX:
                 setUpFirefox();
                 break;
-            case IE:
-                setUpExplorer();
+            case EDGE:
+                setUpEdge();
                 break;
             case CHROME:
                 setUpChrome();
@@ -81,18 +91,6 @@ public class SeleniumToolkit {
         return driver;
     }
 
-    String getEnv(String key) {
-        String value;
-
-        value = System.getProperty(key);
-        if (value == null) {
-            value = System.getenv(key);
-        }
-
-        logger.log(Level.INFO, "Retrived {0}={1}", new Object[]{key, value});
-        return value;
-    }
-
     public static boolean onWindows() {
         return Platform.WINDOWS.is(Platform.getCurrent());
     }
@@ -102,11 +100,11 @@ public class SeleniumToolkit {
     }
 
     public static boolean safariPlatform() {
-        return onMac() || onWindows();
+        return Platform.MAC.is(Platform.getCurrent());
     }
 
     private void commonBrowserSetup() {
-        driver.manage().timeouts().implicitlyWait(10, TimeUnit.SECONDS);
+        driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10L));
         driver.manage().window().maximize();
         webDriverInstances.add(driver);
     }
@@ -116,78 +114,59 @@ public class SeleniumToolkit {
             //System.setProperty("webdriver.safari.driver", getEnv("SAFARI_EXTENSION"));
             driver = new SafariDriver();
             commonBrowserSetup();
-            logger.log(Level.INFO, "Safari Setup PASSED");
+            LOG.log(INFO, "Safari Setup PASSED");
         } catch (Exception ex) {
-            logger.log(Level.SEVERE, "Safari Setup FAILED: {0}", ex.getLocalizedMessage());
-            ex.printStackTrace();
+            throw new IllegalStateException(ex);
         } finally {
             assert driver != null : "Driver is null";
         }
     }
 
     public void setUpChrome() {
-        ChromeDriverService service;
-
         try {
-            System.setProperty("webdriver.chrome.driver", getEnv("CHROME_DRIVER"));
-            service = new ChromeDriverService.Builder()
-                    .usingAnyFreePort()
-                    .usingDriverExecutable(new File(getEnv("CHROME_DRIVER")))
-                    .build();
+            ChromeDriverService service = new ChromeDriverService.Builder().usingAnyFreePort().withLogOutput(System.err)
+                .withLogLevel(ChromiumDriverLogLevel.INFO).build();
             service.start();
-            logger.log(Level.INFO, "ChromeDriverService.URL: {0}", service.getUrl());
-            driver = new ChromeDriver(service);
+            LOG.log(INFO, "ChromeDriverService.URL: {0}", service.getUrl());
+            ChromeOptions options = new ChromeOptions();
+            options.addArguments("--headless=new");
+            options.addArguments("--window-size=1920,1080");
+            driver = new ChromeDriver(service, options);
             commonBrowserSetup();
-            logger.log(Level.INFO, "Chrome Setup PASSED");
+            LOG.log(INFO, "Chrome Setup PASSED");
         } catch (Exception ex) {
-            logger.log(Level.SEVERE, "Chrome Setup FAILED: {0}", ex.getLocalizedMessage());
-            ex.printStackTrace();
-        } finally {
-            assert driver != null : "Driver is null";
+            throw new IllegalStateException(ex);
         }
     }
 
-    public void setUpExplorer() {
-        try {
-            System.setProperty(InternetExplorerDriverService.IE_DRIVER_EXE_PROPERTY, getEnv("IE_DRIVER"));
-            assert new File(System.getProperty(InternetExplorerDriverService.IE_DRIVER_EXE_PROPERTY)).exists()
-                    : "IE_DRIVER exists";
-            driver = new InternetExplorerDriver();
-            commonBrowserSetup();
-            logger.log(Level.INFO, "IE Setup PASSED");
-        } catch (Exception ex) {
-            logger.log(Level.SEVERE, "IE Setup FAILED: {0}", ex.getLocalizedMessage());
-            ex.printStackTrace();
-        } finally {
-            assert driver != null : "Driver is null";
-        }
+    /**
+     * See https://www.selenium.dev/documentation/webdriver/browsers/edge/
+     */
+    public void setUpEdge() {
+        EdgeDriverService service = new EdgeDriverService.Builder().usingAnyFreePort().withLogOutput(System.err)
+            .withLoglevel(ChromiumDriverLogLevel.INFO).build();
+        EdgeOptions options = new EdgeOptions();
+        options.addArguments("--headless=new", "--window-size=1920,1080");
+        // required on linux at least
+        options.addArguments("--no-sandbox", "--disable-dev-shm-usage");
+        driver = new EdgeDriver(service, options);
+        commonBrowserSetup();
+        LOG.log(INFO, "EDGE Setup PASSED");
     }
 
     public void setUpFirefox() {
-        try {
-            FirefoxProfile profile = new FirefoxProfile();
-            profile.setPreference("network.proxy.type", 0);
-            if (onWindows()) {
-                assert new File(WIN_FIREFOX_BIN).exists() : WIN_FIREFOX_BIN + " exists";
-                driver = new FirefoxDriver(new FirefoxBinary(new File(WIN_FIREFOX_BIN)), profile);
-            } else {
-                driver = new FirefoxDriver(profile);
-            }
-            commonBrowserSetup();
-            logger.log(Level.INFO, "FF Setup PASSED");
-        } catch (Exception ex) {
-            logger.log(Level.SEVERE, "FF Setup FAILED: {0}", ex.getLocalizedMessage());
-            ex.printStackTrace();
-        } finally {
-            assert driver != null : "Driver is null";
-        }
-    }
-
-    public static String calcTimestap() {
-        long millis = System.currentTimeMillis();
-        SimpleDateFormat date_format = new SimpleDateFormat("MMM_dd_yyyy_HH.mm.ss.SSS");
-        Date resultdate = new Date(millis);
-        return date_format.format(resultdate);
+        GeckoDriverService service = new GeckoDriverService.Builder().usingAnyFreePort().withLogOutput(System.err)
+            .withLogLevel(FirefoxDriverLogLevel.INFO).build();
+        FirefoxProfile profile = new FirefoxProfile();
+        profile.setPreference("network.proxy.type", 0);
+        FirefoxOptions options = new FirefoxOptions(profile);
+        // single dash is ok!
+        options.addArguments("-headless");
+        options.addArguments("--width=1920", "--height=1080");
+        options.setLogLevel(FirefoxDriverLogLevel.TRACE);
+        driver = new FirefoxDriver(service, options);
+        commonBrowserSetup();
+        LOG.log(INFO, "FF Setup PASSED");
     }
 
     /**
@@ -196,24 +175,26 @@ public class SeleniumToolkit {
     public String takeScreenshot(WebDriver driver) {
         File scrFile = ((TakesScreenshot) driver).getScreenshotAs(OutputType.FILE);
         //System.out.println("XXX:"+scrFile.getAbsolutePath());
-        File dstFile = new File(
-                "./testcase_" + calcTimestap() + ".png");
-        try {
-            FileUtils.copyFile(scrFile, dstFile);
-        } catch (IOException ex) {
-            logger.log(Level.SEVERE, "Impossible to write into file " + dstFile.getAbsolutePath());
-            ex.printStackTrace();
+        File parent = new File(System.getProperty("selenium.screenshot.dir", "."));
+        if (!parent.exists()) {
+            parent.mkdirs();
         }
-        logger.log(Level.INFO, "Took screenshot into: {0}", dstFile.getAbsolutePath());
+        File dstFile = new File(parent, "testcase_" + LocalTime.now() + ".png");
+        try {
+            Files.copy(scrFile, dstFile);
+            LOG.log(INFO, "Took screenshot into: {0}", dstFile);
+        } catch (IOException ex) {
+            LOG.log(Level.SEVERE, "Impossible to write into file " + dstFile, ex);
+        }
         return dstFile.getName();
     }
 
     public void get(String url) throws InterruptedException {
-        logger.log(Level.INFO, "GET {0}", url);
+        LOG.log(INFO, "GET {0}", url);
         driver.get(url);
         Thread.sleep(sleepTime);
         takeScreenshot(driver);
-        logger.log(Level.INFO, "========BODY=======\n{0}\n=======================",
+        LOG.log(INFO, "========BODY=======\n{0}\n=======================",
                    driver.findElement(By.tagName("body")).getText());
     }
 
@@ -258,5 +239,26 @@ public class SeleniumToolkit {
 
     public String getTextByTagName(String name) {
         return driver.findElement(By.tagName(name)).getText();
+    }
+
+    /**
+     * Swallows exceptions until deadline, then throws {@link AssertionFailedError}.
+     */
+    static <T> T assertWithDeadline(long timeoutInSeconds, ThrowingSupplier<T> action) {
+        AssertionFailedError failure = new AssertionFailedError("Timed out after " + timeoutInSeconds + "s");
+        Instant start = Instant.now();
+        Instant deadline = start.plusSeconds(timeoutInSeconds);
+        while (true) {
+            try {
+                T result = action.get();
+                LOG.log(INFO, "Assertion passed after " + Duration.between(start, Instant.now()).toSeconds() + " s");
+                return result;
+            } catch (Throwable e) {
+                failure.addSuppressed(e);
+                if (Instant.now().isAfter(deadline)) {
+                    throw failure;
+                }
+            }
+        }
     }
 }
