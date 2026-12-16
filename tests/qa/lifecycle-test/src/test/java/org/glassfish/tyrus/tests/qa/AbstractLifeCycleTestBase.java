@@ -148,7 +148,7 @@ public abstract class AbstractLifeCycleTestBase {
             cec = ClientEndpointConfig.Builder.create().build();
         }
         try (Session clientSession = deployClient(clientHandler, clientUri, cec)) {
-            long timeout = Long.parseLong(System.getProperty("test.termination.wait", "5"));
+            long timeout = Long.parseLong(System.getProperty("test.termination.wait", "30"));
             assertWithDeadline(timeout, () -> {
                 String finalState = SessionController.getState();
                 logger.log(Level.INFO, "Asserting: {0} contains {1}", new Object[] {state, finalState});

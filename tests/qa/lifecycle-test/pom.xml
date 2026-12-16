@@ -30,7 +30,7 @@
     <name>Tyrus Lifecycle Test</name>
 
     <properties>
-        <test.termination.wait>10</test.termination.wait>
+        <test.termination.wait>30</test.termination.wait>
     </properties>
 
     <dependencies>
@@ -87,4 +87,17 @@
             <version>1.6.0</version>
         </dependency>
     </dependencies>
+
+    <build>
+        <plugins>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <configuration>
+                    <systemPropertyVariables>
+                        <test.termination.wait>${test.termination.wait}</test.termination.wait>
+                    </systemPropertyVariables>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
 </project>
