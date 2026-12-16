@@ -32,7 +32,7 @@ import static java.util.logging.Level.INFO;
 /**
  * @author Michal Čonos
  */
-@DisabledIfSystemProperty(named = "disableBrowserIT", matches = ".*")
+@DisabledIfSystemProperty(named = "disableBrowserIT", matches = "true")
 public class BrowserIT {
 
     private static final Logger LOG = Logger.getLogger(BrowserIT.class.getCanonicalName());
