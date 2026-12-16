@@ -1,6 +1,6 @@
 /*
  * Copyright (c) 2026 Contributors to the Eclipse Foundation.
- * Copyright (c) 2021, 2022 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2021, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -214,7 +214,11 @@ public abstract class ServletTestBase {
                     || (port == 443 && "wss".equalsIgnoreCase(currentScheme))) {
                 port = -1;
             }
-            return new URI(currentScheme, null, getHost(), port, contextPath + endpointPath, null, null);
+            final int queryIndex = endpointPath.indexOf('?');
+            final String path = queryIndex == -1 ? endpointPath : endpointPath.substring(0, queryIndex);
+            final String query = queryIndex == -1 ? null : endpointPath.substring(queryIndex + 1);
+
+            return new URI(currentScheme, null, getHost(), port, contextPath + path, query, null);
         } catch (URISyntaxException e) {
             e.printStackTrace();
             return null;
