@@ -35,6 +35,7 @@
         <modules.dir>${glassfish.home}/glassfish/modules</modules.dir>
         <glassfish.container.version>${glassfish.version}</glassfish.container.version>
         <asadmin>${glassfish.home}/bin/asadmin.java</asadmin>
+        <selenium.version>4.55.0</selenium.version>
     </properties>
 
     <dependencies>
@@ -72,7 +73,7 @@
         <dependency>
             <groupId>org.seleniumhq.selenium</groupId>
             <artifactId>selenium-java</artifactId>
-            <version>4.54.0</version>
+            <version>${selenium.version}</version>
             <scope>test</scope>
         </dependency>
 
@@ -295,7 +296,7 @@
                 <dependency>
                     <groupId>org.seleniumhq.selenium</groupId>
                     <artifactId>selenium-chrome-driver</artifactId>
-                    <version>4.54.0</version>
+                    <version>${selenium.version}</version>
                 </dependency>
             </dependencies>
         </profile>
@@ -311,7 +312,7 @@
                 <dependency>
                     <groupId>org.seleniumhq.selenium</groupId>
                     <artifactId>selenium-firefox-driver</artifactId>
-                    <version>4.54.0</version>
+                    <version>${selenium.version}</version>
                 </dependency>
             </dependencies>
         </profile>
@@ -324,7 +325,7 @@
                 <dependency>
                     <groupId>org.seleniumhq.selenium</groupId>
                     <artifactId>selenium-edge-driver</artifactId>
-                    <version>4.54.0</version>
+                    <version>${selenium.version}</version>
                 </dependency>
             </dependencies>
         </profile>
@@ -337,7 +338,7 @@
                 <dependency>
                     <groupId>org.seleniumhq.selenium</groupId>
                     <artifactId>selenium-safari-driver</artifactId>
-                    <version>4.54.0</version>
+                    <version>${selenium.version}</version>
                 </dependency>
             </dependencies>
         </profile>

@@ -74,7 +74,7 @@
                         <plugin>
                             <groupId>org.eclipse.jetty.ee11</groupId>
                             <artifactId>jetty-ee11-maven-plugin</artifactId>
-                            <version>12.1.15</version>
+                            <version>12.1.16</version>
                             <configuration>
                                 <stopPort>${tyrus.test.port2}</stopPort>
                                 <stopKey>STOP</stopKey>
