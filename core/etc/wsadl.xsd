@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-
+    Copyright 2026 Contributors to the Eclipse Foundation.
     Copyright (c) 2013, 2017 Oracle and/or its affiliates. All rights reserved.
 
     This program and the accompanying materials are made available under the
@@ -22,9 +22,6 @@
            xmlns:tns="https://tyrus.java.net/2013/04"
            xmlns:xml="http://www.w3.org/XML/1998/namespace"
            elementFormDefault="qualified">
-
-    <xs:import namespace="http://www.w3.org/XML/1998/namespace"
-               schemaLocation="http://www.w3.org/2001/xml.xsd"/>
 
     <xs:element name="application">
         <xs:complexType>
