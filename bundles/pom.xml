@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
-
+    Copyright (c) 2026 Contributors to the Eclipse Foundation.
     Copyright (c) 2013, 2025 Oracle and/or its affiliates. All rights reserved.
 
     This program and the accompanying materials are made available under the
@@ -41,6 +41,7 @@
         <module>samples</module>
         <module>client</module>
         <module>client-jdk</module>
+        <module>client-tests</module>
         <module>websocket-ri-archive</module>
         <module>websocket-ri-bundle</module>
     </modules>

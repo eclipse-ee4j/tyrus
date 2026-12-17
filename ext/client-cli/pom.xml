@@ -89,7 +89,7 @@
                         </goals>
                         <configuration>
                             <transformers>
-                                <!-- Cop[y from parent as shade plugin overrides parent transformers -->
+                                <!-- Copy from parent as shade plugin overrides parent transformers -->
                                 <transformer />
                                 <transformer />
                                 <transformer />
