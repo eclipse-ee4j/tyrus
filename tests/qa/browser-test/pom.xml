@@ -361,6 +361,7 @@
             <properties>
                 <!-- Jenkins doesn't have usable browser -->
                 <disableBrowserIT>true</disableBrowserIT>
+                <exec.skip>true</exec.skip>
             </properties>
         </profile>
     </profiles>
