@@ -23,7 +23,7 @@
     <parent>
         <groupId>org.glassfish.tyrus.tests</groupId>
         <artifactId>tyrus-tests-project</artifactId>
-        <version>2.3.99-SNAPSHOT</version>
+        <version>2.3.0-M2</version>
     </parent>
 
     <artifactId>plugins-tests</artifactId>
@@ -143,15 +143,15 @@
                         <executions>
                             <execution>
                                 <id>copyLegalToSources</id>
-                                <phase/>
+                                <phase />
                             </execution>
                             <execution>
                                 <id>copyNonExistingFile</id>
-                                <phase/>
+                                <phase />
                             </execution>
                             <execution>
                                 <id>copyVersions</id>
-                                <phase/>
+                                <phase />
                             </execution>
                         </executions>
                     </plugin>
