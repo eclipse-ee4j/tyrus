@@ -25,7 +25,6 @@
         <version>2.2.99-SNAPSHOT</version>
     </parent>
 
-    <modelVersion>4.0.0</modelVersion>
     <artifactId>tyrus-container-servlet</artifactId>
     <packaging>bundle</packaging>
     <name>Tyrus Servlet Bundle</name>
