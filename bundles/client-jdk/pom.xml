@@ -25,122 +25,94 @@
 
     <modelVersion>4.0.0</modelVersion>
     <artifactId>tyrus-standalone-client-jdk</artifactId>
-    <packaging>jar</packaging>
     <name>Tyrus Standalone Client - JDK</name>
+    <packaging>bundle</packaging>
 
     <dependencies>
+        <!-- These are repackaged inside the bundle -->
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-client</artifactId>
+            <optional>true</optional>
         </dependency>
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-container-jdk-client</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.tyrus</groupId>
+            <artifactId>tyrus-core</artifactId>
+            <optional>true</optional>
+        </dependency>
+        <dependency>
+            <groupId>org.glassfish.tyrus</groupId>
+            <artifactId>tyrus-spi</artifactId>
+            <optional>true</optional>
         </dependency>
 
+        <!-- Others are provided from the outside -->
         <dependency>
             <groupId>jakarta.websocket</groupId>
             <artifactId>jakarta.websocket-api</artifactId>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.websocket</groupId>
             <artifactId>jakarta.websocket-client-api</artifactId>
+            <scope>compile</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
             <artifactId>jakarta.xml.bind-api</artifactId>
         </dependency>
 
+        <!-- OSGi is not mandatory -->
         <dependency>
             <groupId>org.osgi</groupId>
             <artifactId>osgi.core</artifactId>
+            <optional>true</optional>
         </dependency>
     </dependencies>
 
     <build>
         <plugins>
             <plugin>
-                <artifactId>maven-dependency-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <id>unpack</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>unpack</goal>
-                        </goals>
-                        <configuration>
-                            <excludes>**/module-info.java</excludes>
-                            <outputDirectory>${gen-src-dir}</outputDirectory>
-                            <artifactItems>
-                                <artifactItem>
-                                    <groupId>jakarta.websocket</groupId>
-                                    <artifactId>jakarta.websocket-client-api</artifactId>
-                                    <classifier>sources</classifier>
-                                </artifactItem>
-                                <artifactItem>
-                                    <groupId>org.glassfish.tyrus</groupId>
-                                    <artifactId>tyrus-core</artifactId>
-                                    <version>${project.version}</version>
-                                    <classifier>sources</classifier>
-                                </artifactItem>
-                                <artifactItem>
-                                    <groupId>org.glassfish.tyrus</groupId>
-                                    <artifactId>tyrus-client</artifactId>
-                                    <version>${project.version}</version>
-                                    <classifier>sources</classifier>
-                                </artifactItem>
-                                <artifactItem>
-                                    <groupId>org.glassfish.tyrus</groupId>
-                                    <artifactId>tyrus-container-jdk-client</artifactId>
-                                    <version>${project.version}</version>
-                                    <classifier>sources</classifier>
-                                </artifactItem>
-                                <artifactItem>
-                                    <groupId>org.glassfish.tyrus</groupId>
-                                    <artifactId>tyrus-spi</artifactId>
-                                    <version>${project.version}</version>
-                                    <classifier>sources</classifier>
-                                </artifactItem>
-                            </artifactItems>
-                        </configuration>
-                    </execution>
-                </executions>
-            </plugin>
-
-            <plugin>
                 <groupId>org.apache.felix</groupId>
                 <artifactId>maven-bundle-plugin</artifactId>
-                <extensions>true</extensions>
                 <configuration>
                     <instructions>
+                        <Embed-Dependency>
+                            tyrus-client;scope=compile;inline=org/**|META-INF/*.md|META-INF/services/**,
+                            tyrus-container-jdk-client;scope=compile;inline=org/**|META-INF/services/**,
+                            tyrus-core;scope=compile;inline=org/**|META-INF/services/**,
+                            tyrus-spi;scope=compile;inline=org/**
+                        </Embed-Dependency>
                         <Export-Package>
-                            org.glassfish.tyrus.client,
-                            jakarta.websocket;version="${websocket-api.version.min}"
+                            org.glassfish.tyrus.*
                         </Export-Package>
+                        <Import-Package>
+                            jakarta.enterprise.context.spi;version="${cdi-api.version.min}",
+                            jakarta.enterprise.inject.spi;version="${cdi-api.version.min}",
+                            jakarta.inject;version="${inject-api.version.min}",
+                            jakarta.websocket;version="${websocket-api.version.min}",
+                            jakarta.xml.bind;version="${jaxb.api.version.min}"
+                        </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>
                 </configuration>
             </plugin>
-            <plugin>
-                <artifactId>maven-shade-plugin</artifactId>
-                <executions>
-                    <execution>
-                        <goals>
-                            <goal>shade</goal>
-                        </goals>
-                        <phase>package</phase>
-                    </execution>
-                </executions>
-            </plugin>
+
+            <!-- We need unpacked sources just for javadoc and source artifacts -->
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>build-helper-maven-plugin</artifactId>
                 <executions>
                     <execution>
-                        <phase>package</phase>
                         <goals>
                             <goal>add-source</goal>
                         </goals>
+                        <phase>process-sources</phase>
                         <configuration>
                             <sources>
                                 <source>${gen-src-dir}</source>
@@ -150,29 +122,20 @@
                 </executions>
             </plugin>
             <plugin>
-                <artifactId>maven-source-plugin</artifactId>
+                <artifactId>maven-dependency-plugin</artifactId>
                 <executions>
                     <execution>
-                        <id>attach-sources</id>
-                        <phase>verify</phase>
+                        <id>get-sources</id>
                         <goals>
-                            <goal>jar-no-fork</goal>
+                            <goal>unpack-dependencies</goal>
                         </goals>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
-                <artifactId>maven-javadoc-plugin</artifactId>
-                <configuration>
-                    <legacyMode>true</legacyMode>
-                    <excludePackageNames>*.tests.*,*.sample.*</excludePackageNames>
-                </configuration>
-                <executions>
-                    <execution>
-                        <phase>package</phase>
-                        <goals>
-                            <goal>jar</goal>
-                        </goals>
+                        <phase>prepare-package</phase>
+                        <configuration>
+                            <includeGroupIds>org.glassfish.tyrus</includeGroupIds>
+                            <classifier>sources</classifier>
+                            <excludes>**/module-info.java,META-INF/versions/**</excludes>
+                            <outputDirectory>${gen-src-dir}</outputDirectory>
+                        </configuration>
                     </execution>
                 </executions>
             </plugin>

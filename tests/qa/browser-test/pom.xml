@@ -36,6 +36,7 @@
         <glassfish.container.version>${glassfish.version}</glassfish.container.version>
         <asadmin>${glassfish.home}/bin/asadmin.java</asadmin>
         <selenium.version>4.55.0</selenium.version>
+        <disableBrowserIT>false</disableBrowserIT>
     </properties>
 
     <dependencies>
@@ -275,6 +276,7 @@
                                 <include>**/*IT</include>
                             </includes>
                             <systemPropertyVariables>
+                                <disableBrowserIT>${disableBrowserIT}</disableBrowserIT>
                                 <tyrus.test.port>8080</tyrus.test.port>
                                 <selenium.screenshot.dir>${project.build.directory}/screenshots</selenium.screenshot.dir>
                                 <selenium.browser>${selenium.browser}</selenium.browser>
@@ -352,6 +354,14 @@
             </activation>
             <properties>
                 <java.executable>${java.home}/bin/java.exe</java.executable>
+            </properties>
+        </profile>
+        <profile>
+            <id>oss-release</id>
+            <properties>
+                <!-- Jenkins doesn't have usable browser -->
+                <disableBrowserIT>true</disableBrowserIT>
+                <exec.skip>true</exec.skip>
             </properties>
         </profile>
     </profiles>

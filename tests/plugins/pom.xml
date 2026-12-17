@@ -143,15 +143,15 @@
                         <executions>
                             <execution>
                                 <id>copyLegalToSources</id>
-                                <phase/>
+                                <phase />
                             </execution>
                             <execution>
                                 <id>copyNonExistingFile</id>
-                                <phase/>
+                                <phase />
                             </execution>
                             <execution>
                                 <id>copyVersions</id>
-                                <phase/>
+                                <phase />
                             </execution>
                         </executions>
                     </plugin>
