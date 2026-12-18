@@ -45,8 +45,8 @@ jakarta.inject Version: 2.0.1
 
 jline Version: 3.30.17
 * License: BSD-3-Clause
-* Project: https://github.com/jline/jline2
-* Source: https://github.com/jline/jline2
+* Project: https://github.com/jline/jline3
+* Source: https://github.com/jline/jline3
 
 
 ## Cryptography
