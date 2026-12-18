@@ -117,6 +117,7 @@
         <activation.api.version>2.1.4</activation.api.version>
         <cdi-api.version>4.1.0</cdi-api.version>
         <ejb-api.version>4.0.1</ejb-api.version>
+        <rs-api.version>4.0.0</rs-api.version>
         <!-- inherited from CDI, do not update unless inline with it -->
         <inject.api.version>2.0.1</inject.api.version>
         <jaxb.api.version>4.0.5</jaxb.api.version>
@@ -124,8 +125,9 @@
         <jaxb.ri.version>4.0.9</jaxb.ri.version>
         <grizzly.version>4.1.0</grizzly.version>
         <grizzly.version.min>4.1</grizzly.version.min>
-        <json-impl.version>1.1.7</json-impl.version>
+        <jersey.version>4.0.3</jersey.version>
         <jline.version>3.30.17</jline.version>
+        <parsson.version>1.1.7</parsson.version>
 
         <glassfish.version>8.0.5</glassfish.version>
         <glassfish.directoryName>glassfish8</glassfish.directoryName>
@@ -195,21 +197,30 @@
                 <groupId>jakarta.annotation</groupId>
                 <artifactId>jakarta.annotation-api</artifactId>
                 <version>${annotation-api.version}</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>jakarta.json</groupId>
                 <artifactId>jakarta.json-api</artifactId>
                 <version>${json-api.version}</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>jakarta.ejb</groupId>
                 <artifactId>jakarta.ejb-api</artifactId>
                 <version>${ejb-api.version}</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>jakarta.xml.bind</groupId>
                 <artifactId>jakarta.xml.bind-api</artifactId>
                 <version>${jaxb.api.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.ws.rs</groupId>
+                <artifactId>jakarta.ws.rs-api</artifactId>
+                <version>${rs-api.version}</version>
                 <scope>provided</scope>
             </dependency>
 
@@ -226,7 +237,7 @@
             <dependency>
                 <groupId>org.eclipse.parsson</groupId>
                 <artifactId>parsson</artifactId>
-                <version>${json-impl.version}</version>
+                <version>${parsson.version}</version>
             </dependency>
 
             <dependency>
@@ -259,6 +270,11 @@
                 <groupId>com.sun.xml.bind</groupId>
                 <artifactId>jaxb-osgi</artifactId>
                 <version>${jaxb.ri.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>org.glassfish.jersey.media</groupId>
+                <artifactId>jersey-media-sse</artifactId>
+                <version>${jersey.version}</version>
             </dependency>
             <dependency>
                 <groupId>org.jline</groupId>
