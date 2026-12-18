@@ -33,7 +33,6 @@
         <dependency>
             <groupId>jakarta.servlet</groupId>
             <artifactId>jakarta.servlet-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.enterprise</groupId>
@@ -204,9 +203,9 @@
                             jakarta.enterprise.context.spi;version="3",
                             jakarta.enterprise.inject.spi;version="3",
                             jakarta.inject'version="2",
-                            jakarta.servlet.*;version="5",
                             jakarta.xml.bind.*;version="3",
                             org.glassfish.grizzly.*;version="3"
+                            jakarta.servlet.*;version="${servlet-api.version.min}",
                         </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>

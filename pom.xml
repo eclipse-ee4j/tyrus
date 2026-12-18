@@ -106,13 +106,12 @@
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
 
-
         <!-- Jakarta EE APIs -->
         <websocket-api.version>2.2.0</websocket-api.version>
-        <servlet.api.version>6.1.0</servlet.api.version>
-        <json-api.version>2.1.3</json-api.version>
-
         <websocket-api.version.min>2.2</websocket-api.version.min>
+        <servlet-api.version>6.1.0</servlet-api.version>
+        <servlet-api.version.min>6</servlet-api.version.min>
+        <json-api.version>2.1.3</json-api.version>
 
         <annotation-api.version>3.0.0</annotation-api.version>
         <activation.api.version>2.1.4</activation.api.version>
@@ -183,7 +182,8 @@
             <dependency>
                 <groupId>jakarta.servlet</groupId>
                 <artifactId>jakarta.servlet-api</artifactId>
-                <version>${servlet.api.version}</version>
+                <version>${servlet-api.version}</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>jakarta.enterprise</groupId>
