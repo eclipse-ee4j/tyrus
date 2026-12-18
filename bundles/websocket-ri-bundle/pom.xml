@@ -37,12 +37,10 @@
         <dependency>
             <groupId>jakarta.enterprise</groupId>
             <artifactId>jakarta.enterprise.cdi-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.ejb</groupId>
             <artifactId>jakarta.ejb-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
@@ -70,7 +68,6 @@
         <dependency>
             <groupId>org.osgi</groupId>
             <artifactId>osgi.core</artifactId>
-            <scope>provided</scope>
         </dependency>
     </dependencies>
 
@@ -194,9 +191,9 @@
                         </Export-Package>
                         <Import-Package>
                             jakarta.ejb.*;version="4",
-                            jakarta.enterprise.context.spi;version="3",
-                            jakarta.enterprise.inject.spi;version="3",
-                            jakarta.inject'version="2",
+                            jakarta.enterprise.context.spi;version="${cdi-api.version.min}",
+                            jakarta.enterprise.inject.spi;version="${cdi-api.version.min}",
+                            jakarta.inject;version="${inject-api.version.min}",
                             jakarta.servlet.*;version="${servlet-api.version.min}",
                             jakarta.xml.bind.*;version="${jaxb.api.version.min}",
                             org.glassfish.grizzly.*;version="${grizzly.version.min}"

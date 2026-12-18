@@ -116,10 +116,13 @@
         <annotation-api.version>3.0.0</annotation-api.version>
         <activation.api.version>2.1.4</activation.api.version>
         <cdi-api.version>4.1.0</cdi-api.version>
+        <cdi-api.version.min>4.1</cdi-api.version.min>
         <ejb-api.version>4.0.1</ejb-api.version>
         <rs-api.version>4.0.0</rs-api.version>
+
         <!-- inherited from CDI, do not update unless inline with it -->
-        <inject.api.version>2.0.1</inject.api.version>
+        <inject-api.version>2.0.1</inject-api.version>
+        <inject-api.version.min>2</inject-api.version.min>
         <jaxb.api.version>4.0.5</jaxb.api.version>
         <jaxb.api.version.min>4</jaxb.api.version.min>
         <jaxb.ri.version>4.0.9</jaxb.ri.version>
@@ -189,14 +192,26 @@
                 <scope>provided</scope>
             </dependency>
             <dependency>
-                <groupId>jakarta.enterprise</groupId>
-                <artifactId>jakarta.enterprise.cdi-api</artifactId>
-                <version>${cdi-api.version}</version>
+                <groupId>jakarta.activation</groupId>
+                <artifactId>jakarta.activation-api</artifactId>
+                <version>${activation.api.version}</version>
+                <scope>provided</scope>
             </dependency>
             <dependency>
                 <groupId>jakarta.annotation</groupId>
                 <artifactId>jakarta.annotation-api</artifactId>
                 <version>${annotation-api.version}</version>
+                <scope>provided</scope>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.enterprise</groupId>
+                <artifactId>jakarta.enterprise.cdi-api</artifactId>
+                <version>${cdi-api.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>jakarta.inject</groupId>
+                <artifactId>jakarta.inject-api</artifactId>
+                <version>${inject-api.version}</version>
                 <scope>provided</scope>
             </dependency>
             <dependency>

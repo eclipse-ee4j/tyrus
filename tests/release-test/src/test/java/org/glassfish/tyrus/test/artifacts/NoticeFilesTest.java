@@ -145,7 +145,7 @@ public class NoticeFilesTest {
         final List<NoticeDependencyVersionPair> dependencyPairs = new LinkedList<>();
 //        dependencyPairs.add(new NoticeDependencyVersionPair("jakarta.activation", "${activation.api.version}"));
         dependencyPairs.add(new NoticeDependencyVersionPair("jakarta.enterprise.cdi-api", "${cdi-api.version}"));
-        dependencyPairs.add(new NoticeDependencyVersionPair("jakarta.inject", "${inject.api.version}"));
+        dependencyPairs.add(new NoticeDependencyVersionPair("jakarta.inject", "${inject-api.version}"));
 //        dependencyPairs.add(new NoticeDependencyVersionPair("jakarta.xml.bind-api", "${jaxb.api.version}"));
         dependencyPairs.add(new NoticeDependencyVersionPair("jline", "${jline.version}"));
         return dependencyPairs;
