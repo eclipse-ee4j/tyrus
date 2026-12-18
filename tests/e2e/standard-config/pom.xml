@@ -30,12 +30,6 @@
 
     <name>Tyrus End-to-End Standard Config Tests</name>
 
-    <properties>
-        <argLine>
-            --add-opens org.glassfish.tyrus.core/org.glassfish.tyrus.core=org.glassfish.tyrus.tests.e2e.stdconfig
-        </argLine>
-    </properties>
-
     <dependencies>
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
