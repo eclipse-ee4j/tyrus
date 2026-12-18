@@ -7,35 +7,23 @@ pipeline {
 
     stages {
         stage('Tyrus build') {
-            parallel {
-                stage('JDK 17') {
-                    agent {
-                        label 'centos-7'
-                    }
-                    tools {
-                        jdk 'temurin-jdk17-latest'
-                        maven 'apache-maven-3-latest'
-                    }
-                    steps {
-                        sh '''
-                            mvn -B -ntp clean install -Dmaven.javadoc.skip=true
-                            '''
-                    }
+            agent {
+                label 'centos-7'
+            }
+            tools {
+                jdk 'temurin-jdk21-latest'
+                maven 'apache-maven-3-latest'
+            }
+            steps {
+                script {
+                    env.JDK17_HOME = tool name: 'temurin-jdk17-latest', type: 'jdk'
                 }
-                stage('JDK 21') {
-                    agent {
-                        label 'centos-7'
-                    }
-                    tools {
-                        jdk 'temurin-jdk21-latest'
-                        maven 'apache-maven-3-latest'
-                    }
-                    steps {
-                        sh '''
-                           mvn -B -ntp clean install
-                           '''
-                    }
-                }
+                sh '''
+                   mvn -B -ntp clean install
+                   '''
+                sh '''
+                   mvn -B -ntp clean install -pl :tyrus-tests-e2e -amd -Djvm="$JDK17_HOME/bin/java"
+                   '''
             }
         }
     }

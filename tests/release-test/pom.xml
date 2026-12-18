@@ -35,8 +35,6 @@
     <description>Tyrus post-release validation tests</description>
 
     <properties>
-        <maven.compiler.source>${java.version}</maven.compiler.source>
-        <maven.compiler.target>${java.version}</maven.compiler.target>
         <maven.version>3.9.16</maven.version>
         <!-- 1.8.2 and 2.0.16 do not work-->
         <maven.resolver.version>1.7.3</maven.resolver.version>
