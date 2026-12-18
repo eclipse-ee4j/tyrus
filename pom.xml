@@ -120,9 +120,10 @@
         <!-- inherited from CDI, do not update unless inline with it -->
         <inject.api.version>2.0.1</inject.api.version>
         <jaxb.api.version>4.0.5</jaxb.api.version>
-
+        <jaxb.api.version.min>4</jaxb.api.version.min>
+        <jaxb.ri.version>4.0.9</jaxb.ri.version>
         <grizzly.version>4.1.0</grizzly.version>
-        <jaxb.ri.version>4.0.6</jaxb.ri.version>
+        <grizzly.version.min>4.1</grizzly.version.min>
         <json-impl.version>1.1.7</json-impl.version>
         <jline.version>3.30.17</jline.version>
 
@@ -209,6 +210,7 @@
                 <groupId>jakarta.xml.bind</groupId>
                 <artifactId>jakarta.xml.bind-api</artifactId>
                 <version>${jaxb.api.version}</version>
+                <scope>provided</scope>
             </dependency>
 
             <!-- OSGi APIs -->

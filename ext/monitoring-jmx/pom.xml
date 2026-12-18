@@ -64,7 +64,7 @@
                     <instructions>
                         <Export-Package>org.glassfish.tyrus.ext.monitoring.jmx.*</Export-Package>
                         <Import-Package>
-                            org.glassfish.grizzly.*;version="3",
+                            org.glassfish.grizzly.*;version="${grizzly.version.min}",
                             *
                         </Import-Package>
                     </instructions>

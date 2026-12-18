@@ -47,7 +47,6 @@
         <dependency>
             <groupId>jakarta.xml.bind</groupId>
             <artifactId>jakarta.xml.bind-api</artifactId>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>jakarta.websocket</groupId>
@@ -58,21 +57,16 @@
         <dependency>
             <groupId>org.glassfish.grizzly</groupId>
             <artifactId>grizzly-framework</artifactId>
-            <version>${grizzly.version}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.glassfish.grizzly</groupId>
             <artifactId>grizzly-http-server</artifactId>
-            <version>${grizzly.version}</version>
-            <scope>provided</scope>
         </dependency>
         <dependency>
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-container-glassfish-ejb</artifactId>
-            <version>${project.version}</version>
-            <scope>provided</scope>
         </dependency>
+
         <dependency>
             <groupId>org.osgi</groupId>
             <artifactId>osgi.core</artifactId>
@@ -203,9 +197,9 @@
                             jakarta.enterprise.context.spi;version="3",
                             jakarta.enterprise.inject.spi;version="3",
                             jakarta.inject'version="2",
-                            jakarta.xml.bind.*;version="3",
-                            org.glassfish.grizzly.*;version="3"
                             jakarta.servlet.*;version="${servlet-api.version.min}",
+                            jakarta.xml.bind.*;version="${jaxb.api.version.min}",
+                            org.glassfish.grizzly.*;version="${grizzly.version.min}"
                         </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>
