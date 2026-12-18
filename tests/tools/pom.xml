@@ -57,9 +57,11 @@
             <groupId>org.glassfish.tyrus</groupId>
             <artifactId>tyrus-server</artifactId>
         </dependency>
+
         <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
+            <scope>compile</scope>
         </dependency>
     </dependencies>
 
