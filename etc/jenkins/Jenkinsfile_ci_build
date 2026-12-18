@@ -22,7 +22,9 @@ pipeline {
                    mvn -B -ntp clean install
                    '''
                 sh '''
-                   mvn -B -ntp clean install -pl :tyrus-tests-e2e -amd -Djvm="$JDK17_HOME/bin/java"
+                   # Run several e2e modules to see Java17 still works
+                   mvn -B -ntp -amd clean install -Djvm="$JDK17_HOME/bin/java" -pl \
+                   :tyrus-tests-e2e-appconfig,:tyrus-tests-e2e-nondeployable,:tyrus-tests-e2e-stdconfig,:tyrus-tests-e2e-jdk8,:tyrus-tests-e2e-jetty
                    '''
             }
         }
