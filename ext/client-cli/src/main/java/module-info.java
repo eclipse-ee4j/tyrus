@@ -19,7 +19,7 @@
  */
 
 module org.glassfish.tyrus.ext.client.cli {
-    requires jakarta.websocket;
+    requires jakarta.websocket.client;
 
     requires org.glassfish.tyrus.client;
     requires org.jline;

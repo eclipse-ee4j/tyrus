@@ -1,0 +1,373 @@
+diff --git a/core/pom.xml b/core/pom.xml
+index 7b8f8f83..2f5033aa 100755
+--- a/core/pom.xml
++++ b/core/pom.xml
+@@ -1,4 +1,3 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+ <!--
+ 
+     Copyright (c) 2011, 2025 Oracle and/or its affiliates. All rights reserved.
+@@ -22,12 +21,11 @@
+     <parent>
+         <groupId>org.glassfish.tyrus</groupId>
+         <artifactId>tyrus-project</artifactId>
+-        <version>2.3.99-SNAPSHOT</version>
++        <version>2.2.99-SNAPSHOT</version>
+     </parent>
+ 
+     <artifactId>tyrus-core</artifactId>
+     <packaging>bundle</packaging>
+-
+     <name>Tyrus Core</name>
+ 
+     <dependencies>
+@@ -76,12 +74,32 @@
+                 <groupId>com.sun.istack</groupId>
+                 <artifactId>maven-istack-commons-plugin</artifactId>
+             </plugin>
++            <plugin>
++                <artifactId>maven-compiler-plugin</artifactId>
++                <executions>
++                    <execution>
++                        <id>build-java21</id>
++                        <goals>
++                            <goal>compile</goal>
++                        </goals>
++                        <phase>process-classes</phase>
++                        <configuration>
++                            <multiReleaseOutput>true</multiReleaseOutput>
++                            <release>21</release>
++                            <compileSourceRoots>
++                                <compileSourceRoot>${project.basedir}/src/main/java21</compileSourceRoot>
++                            </compileSourceRoots>
++                        </configuration>
++                    </execution>
++                </executions>
++            </plugin>
+             <plugin>
+                 <groupId>org.apache.felix</groupId>
+                 <artifactId>maven-bundle-plugin</artifactId>
+                 <extensions>true</extensions>
+                 <configuration>
+                     <instructions>
++                        <Multi-Release>true</Multi-Release>
+                         <Export-Package>
+                             org.glassfish.tyrus.core.*,
+                             org.glassfish.tyrus.core.extension.*,
+diff --git a/core/src/main/java/module-info.java b/core/src/main/java/module-info.java
+index fe5abb02..fdb04201 100644
+--- a/core/src/main/java/module-info.java
++++ b/core/src/main/java/module-info.java
+@@ -23,8 +23,7 @@ module org.glassfish.tyrus.core {
+     requires static java.xml;
+ 
+     requires static jakarta.xml.bind;
+-    requires transitive jakarta.websocket;
+-    requires transitive jakarta.websocket.client;
++    requires jakarta.websocket;
+ 
+     requires static osgi.core;
+ 
+diff --git a/pom.xml b/pom.xml
+index d3bbad7b..a5772eca 100644
+--- a/pom.xml
++++ b/pom.xml
+@@ -29,7 +29,7 @@
+ 
+     <groupId>org.glassfish.tyrus</groupId>
+     <artifactId>tyrus-project</artifactId>
+-    <version>2.3.99-SNAPSHOT</version>
++    <version>2.2.99-SNAPSHOT</version>
+     <packaging>pom</packaging>
+ 
+     <name>tyrus</name>
+@@ -74,7 +74,9 @@
+         </mailingList>
+     </mailingLists>
+ 
+-    <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
++    <scm child.scm.connection.inherit.append.path="false"
++     child.scm.developerConnection.inherit.append.path="false"
++     child.scm.url.inherit.append.path="false">
+         <connection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus.git</connection>
+         <developerConnection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus.git</developerConnection>
+         <url>https://github.com/eclipse-ee4j/tyrus</url>
+@@ -104,11 +106,8 @@
+         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+ 
+-        <!-- Jakarta EE 11 APIs + minimal updates -->
+-        <!-- See jee12 profile to test latest updates for Jakarta EE 12. -->
+-        <!-- *.min properties are used to declare minimal OSGi compatibility. -->
+-        <!-- ie. RequestContext has new methods -->
+-        <websocket-api.version>2.3.0-M2</websocket-api.version>
++        <!-- Jakarta EE APIs -->
++        <websocket-api.version>2.2.0</websocket-api.version>
+         <websocket-api.version.min>2.2</websocket-api.version.min>
+         <servlet-api.version>6.1.0</servlet-api.version>
+         <servlet-api.version.min>6</servlet-api.version.min>
+@@ -116,23 +115,22 @@
+ 
+         <annotation-api.version>3.0.0</annotation-api.version>
+         <activation.api.version>2.1.4</activation.api.version>
+-        <!-- JEE11 artifact has different coordinates but same package names -->
+-        <cdi-api.version>5.0.0</cdi-api.version>
++        <cdi-api.version>4.1.0</cdi-api.version>
+         <cdi-api.version.min>4.1</cdi-api.version.min>
+         <ejb-api.version>4.0.1</ejb-api.version>
+         <rs-api.version>4.0.0</rs-api.version>
+ 
+         <!-- inherited from CDI, do not update unless inline with it -->
+-        <inject.api.version>2.0.1</inject.api.version>
++        <inject-api.version>2.0.1</inject-api.version>
+         <inject-api.version.min>2</inject-api.version.min>
+-        <jaxb.api.version>4.0.6</jaxb.api.version>
++        <jaxb.api.version>4.0.5</jaxb.api.version>
+         <jaxb.api.version.min>4</jaxb.api.version.min>
+-        <jaxb.ri.version>4.0.10</jaxb.ri.version>
+-        <grizzly.version>5.0.4</grizzly.version>
+-        <grizzly.version.min>5</grizzly.version.min>
++        <jaxb.ri.version>4.0.9</jaxb.ri.version>
++        <grizzly.version>4.1.0</grizzly.version>
++        <grizzly.version.min>4.1</grizzly.version.min>
+         <jersey.version>4.0.3</jersey.version>
+-        <jline.version>4.7.1</jline.version>
+-        <parsson.version>1.1.9</parsson.version>
++        <jline.version>3.30.17</jline.version>
++        <parsson.version>1.1.7</parsson.version>
+ 
+         <glassfish.version>8.0.5</glassfish.version>
+         <glassfish.directoryName>glassfish8</glassfish.directoryName>
+@@ -141,7 +139,7 @@
+         <maven.compiler.release>21</maven.compiler.release>
+ 
+         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
+-        <maven.surefire.plugin.version>3.7.0</maven.surefire.plugin.version>
++        <maven.surefire.plugin.version>3.6.1</maven.surefire.plugin.version>
+         <maven.war.plugin.version>3.5.1</maven.war.plugin.version>
+         <maven.bundle.plugin.version>6.2.0</maven.bundle.plugin.version>
+         <junit5-surefire-tree-reporter.version>2.2.1</junit5-surefire-tree-reporter.version>
+@@ -149,10 +147,10 @@
+         <api_package>jakarta.websocket</api_package>
+         <impl_namespace>org.glassfish</impl_namespace>
+         <spec_version>0.0</spec_version>
+-        <new_spec_version>2.3</new_spec_version>
+-        <new_impl_version>2.3</new_impl_version>
++        <new_spec_version>2.2</new_spec_version>
++        <new_impl_version>2.2</new_impl_version>
+         <build_number>11</build_number>
+-        <spec_impl_version>2.3.0</spec_impl_version>
++        <spec_impl_version>2.2.0</spec_impl_version>
+         <impl_version>0.0.0</impl_version>
+ 
+         <impljar.extensionName>${api_package}</impljar.extensionName>
+@@ -208,15 +206,15 @@
+                 <scope>provided</scope>
+             </dependency>
+             <dependency>
+-                <groupId>jakarta.cdi</groupId>
+-                <artifactId>jakarta.cdi-api</artifactId>
++                <groupId>jakarta.enterprise</groupId>
++                <artifactId>jakarta.enterprise.cdi-api</artifactId>
+                 <version>${cdi-api.version}</version>
+                 <scope>provided</scope>
+             </dependency>
+             <dependency>
+                 <groupId>jakarta.inject</groupId>
+                 <artifactId>jakarta.inject-api</artifactId>
+-                <version>${inject.api.version}</version>
++                <version>${inject-api.version}</version>
+                 <scope>provided</scope>
+             </dependency>
+             <dependency>
+@@ -440,6 +438,9 @@
+                 <plugin>
+                     <artifactId>maven-resources-plugin</artifactId>
+                     <version>3.5.0</version>
++                    <configuration>
++                        <propertiesEncoding>ISO-8859-1</propertiesEncoding>
++                    </configuration>
+                 </plugin>
+                 <plugin>
+                     <artifactId>maven-source-plugin</artifactId>
+@@ -455,11 +456,11 @@
+                 </plugin>
+                 <plugin>
+                     <artifactId>maven-dependency-plugin</artifactId>
+-                    <version>3.11.0</version>
++                    <version>3.10.0</version>
+                 </plugin>
+                 <plugin>
+                     <artifactId>maven-deploy-plugin</artifactId>
+-                    <version>3.2.0</version>
++                    <version>3.1.4</version>
+                 </plugin>
+                 <plugin>
+                     <artifactId>maven-surefire-plugin</artifactId>
+@@ -537,7 +538,7 @@
+                 <plugin>
+                     <groupId>org.codehaus.mojo</groupId>
+                     <artifactId>build-helper-maven-plugin</artifactId>
+-                    <version>3.9.0</version>
++                    <version>3.6.1</version>
+                     <executions>
+                         <execution>
+                             <phase>generate-sources</phase>
+@@ -594,7 +595,7 @@
+                             <_nodefaultversion>false</_nodefaultversion>
+                             <_noimportjava>true</_noimportjava>
+                             <excludeDependencies>org.osgi.core</excludeDependencies>
+-                            <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=21))"</Require-Capability>
++                            <Require-Capability>osgi.ee;filter:="(&amp;(osgi.ee=JavaSE)(version=17))"</Require-Capability>
+                         </instructions>
+                     </configuration>
+                 </plugin>
+@@ -629,7 +630,7 @@
+                 <plugin>
+                     <groupId>org.codehaus.mojo</groupId>
+                     <artifactId>exec-maven-plugin</artifactId>
+-                    <version>3.8.0</version>
++                    <version>3.6.3</version>
+                 </plugin>
+                 <plugin>
+                     <groupId>com.sun.tools.xjc.maven2</groupId>
+@@ -641,56 +642,16 @@
+                     <version>3.6.0</version>
+                 </plugin>
+                 <plugin>
+-                    <groupId>org.codehaus.mojo</groupId>
+-                    <artifactId>versions-maven-plugin</artifactId>
+-                    <version>2.26.0</version>
+-                    <executions>
+-                        <execution>
+-                            <id>default-cli</id>
+-                            <phase>validate</phase>
+-                            <goals>
+-                                <goal>display-dependency-updates</goal>
+-                            </goals>
++                    <groupId>org.sonatype.plugins</groupId>
++                    <artifactId>nexus-staging-maven-plugin</artifactId>
++                    <version>1.7.0</version>
+                     <configuration>
+-                                <!--
+-                                   Exclude several versions that we never want to update to since they are OLDER than
+-                                   what we currently use.
+-                                -->
+-                                <ruleSet>
+-                                    <rules>
+-                                        <rule>
+-                                            <ignoreVersions>
+-                                                <ignoreVersion>
+-                                                    <type>regex</type>
+-                                                    <version>.*-M.*</version>
+-                                                </ignoreVersion>
+-                                                <ignoreVersion>
+-                                                    <type>regex</type>
+-                                                    <version>.*-beta-.*</version>
+-                                                </ignoreVersion>
+-                                                <ignoreVersion>
+-                                                    <type>regex</type>
+-                                                    <version>.*-RC.*</version>
+-                                                </ignoreVersion>
+-                                                <ignoreVersion>
+-                                                    <type>regex</type>
+-                                                    <version>.*payara.*</version>
+-                                                </ignoreVersion>
+-                                            </ignoreVersions>
+-                                        </rule>
+-                                        <rule>
+-                                            <!-- Duplicates 2.0.1 -->
+-                                            <groupId>jakarta.inject</groupId>
+-                                            <artifactId>jakarta.inject-api</artifactId>
+-                                            <ignoreVersions>
+-                                                <ignoreVersion>
+-                                                    <version>2.0.1.MR</version>
+-                                                </ignoreVersion>
+-                                            </ignoreVersions>
+-                                        </rule>
+-                                    </rules>
+-                                </ruleSet>
++                        <skipNexusStagingDeployMojo>true</skipNexusStagingDeployMojo>
+                     </configuration>
++                    <executions>
++                        <execution>
++                            <id>injected-nexus-deploy</id>
++                            <phase>none</phase>
+                         </execution>
+                     </executions>
+                 </plugin>
+@@ -900,7 +861,7 @@
+                     <plugin>
+                         <groupId>org.owasp</groupId>
+                         <artifactId>dependency-check-maven</artifactId>
+-                        <version>13.1.0</version>
++                        <version>12.2.0</version>
+                         <executions>
+                             <execution>
+                                 <goals>
+@@ -921,20 +882,5 @@
+                 <module>tools</module>
+             </modules>
+         </profile>
+-
+-        <!-- Can be used to test compatibility with Jakarta EE 12 -->
+-        <profile>
+-            <id>jee12</id>
+-            <properties>
+-                <activation.api.version>2.2.0-M2</activation.api.version>
+-                <jaxb.api.version>4.1.0-M1</jaxb.api.version>
+-                <json-api.version>2.2.0-M1</json-api.version>
+-                <rs-api.version>5.0.0-M1</rs-api.version>
+-                <jersey.version>5.0.0-M1</jersey.version>
+-                <servlet-api.version>6.2.0-M2</servlet-api.version>
+-                <glassfish.version>9.0.0-M4</glassfish.version>
+-                <glassfish.directoryName>glassfish9</glassfish.directoryName>
+-            </properties>
+-        </profile>
+     </profiles>
+ </project>
+diff --git a/spi/pom.xml b/spi/pom.xml
+index fa7272f8..88eff752 100755
+--- a/spi/pom.xml
++++ b/spi/pom.xml
+@@ -1,4 +1,3 @@
+-<?xml version="1.0" encoding="UTF-8"?>
+ <!--
+ 
+     Copyright (c) 2011, 2025 Oracle and/or its affiliates. All rights reserved.
+@@ -22,12 +21,11 @@
+     <parent>
+         <groupId>org.glassfish.tyrus</groupId>
+         <artifactId>tyrus-project</artifactId>
+-        <version>2.3.99-SNAPSHOT</version>
++        <version>2.2.99-SNAPSHOT</version>
+     </parent>
+ 
+     <artifactId>tyrus-spi</artifactId>
+     <packaging>bundle</packaging>
+-
+     <name>Tyrus Container SPI</name>
+ 
+     <dependencies>
+@@ -38,6 +36,7 @@
+         <dependency>
+             <groupId>jakarta.websocket</groupId>
+             <artifactId>jakarta.websocket-api</artifactId>
++            <scope>compile</scope>
+         </dependency>
+     </dependencies>
+ 
+diff --git a/spi/src/main/java/module-info.java b/spi/src/main/java/module-info.java
+index 03e639e5..fd9522be 100644
+--- a/spi/src/main/java/module-info.java
++++ b/spi/src/main/java/module-info.java
+@@ -19,7 +19,8 @@
+  */
+ module org.glassfish.tyrus.spi {
+     requires jakarta.websocket;
+-    requires jakarta.websocket.client;
++    // Just ClientContainer uses it.
++    requires static jakarta.websocket.client;
+ 
+     exports org.glassfish.tyrus.spi;
+ 

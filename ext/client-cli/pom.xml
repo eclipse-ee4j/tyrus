@@ -43,6 +43,17 @@
         </dependency>
 
         <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+        <dependency>
+            <groupId>jakarta.websocket</groupId>
+            <artifactId>jakarta.websocket-client-api</artifactId>
+            <scope>compile</scope>
+        </dependency>
+
+        <dependency>
             <groupId>junit</groupId>
             <artifactId>junit</artifactId>
             <scope>test</scope>
@@ -64,10 +75,6 @@
                 <configuration>
                     <instructions>
                         <Export-Package>org.glassfish.tyrus.ext.client.cli</Export-Package>
-                        <Import-Package>
-                            jakarta.websocket.*;version="${websocket-api.version.min}",
-                            *
-                        </Import-Package>
                     </instructions>
                     <unpackBundle>true</unpackBundle>
                 </configuration>
