@@ -123,14 +123,14 @@
         <!-- inherited from CDI, do not update unless inline with it -->
         <inject-api.version>2.0.1</inject-api.version>
         <inject-api.version.min>2</inject-api.version.min>
-        <jaxb.api.version>4.0.5</jaxb.api.version>
+        <jaxb.api.version>4.0.6</jaxb.api.version>
         <jaxb.api.version.min>4</jaxb.api.version.min>
-        <jaxb.ri.version>4.0.9</jaxb.ri.version>
+        <jaxb.ri.version>4.0.10</jaxb.ri.version>
         <grizzly.version>4.1.0</grizzly.version>
         <grizzly.version.min>4.1</grizzly.version.min>
         <jersey.version>4.0.3</jersey.version>
         <jline.version>3.30.17</jline.version>
-        <parsson.version>1.1.7</parsson.version>
+        <parsson.version>1.1.9</parsson.version>
 
         <glassfish.version>8.0.5</glassfish.version>
         <glassfish.directoryName>glassfish8</glassfish.directoryName>
@@ -139,7 +139,7 @@
         <maven.compiler.release>21</maven.compiler.release>
 
         <maven-javadoc-plugin.version>3.12.0</maven-javadoc-plugin.version>
-        <maven.surefire.plugin.version>3.6.1</maven.surefire.plugin.version>
+        <maven.surefire.plugin.version>3.7.0</maven.surefire.plugin.version>
         <maven.war.plugin.version>3.5.1</maven.war.plugin.version>
         <maven.bundle.plugin.version>6.2.0</maven.bundle.plugin.version>
         <junit5-surefire-tree-reporter.version>2.2.1</junit5-surefire-tree-reporter.version>
@@ -456,11 +456,11 @@
                 </plugin>
                 <plugin>
                     <artifactId>maven-dependency-plugin</artifactId>
-                    <version>3.10.0</version>
+                    <version>3.11.0</version>
                 </plugin>
                 <plugin>
                     <artifactId>maven-deploy-plugin</artifactId>
-                    <version>3.1.4</version>
+                    <version>3.2.0</version>
                 </plugin>
                 <plugin>
                     <artifactId>maven-surefire-plugin</artifactId>
@@ -538,7 +538,7 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>build-helper-maven-plugin</artifactId>
-                    <version>3.6.1</version>
+                    <version>3.9.0</version>
                     <executions>
                         <execution>
                             <phase>generate-sources</phase>
@@ -630,7 +630,7 @@
                 <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>exec-maven-plugin</artifactId>
-                    <version>3.6.3</version>
+                    <version>3.8.0</version>
                 </plugin>
                 <plugin>
                     <groupId>com.sun.tools.xjc.maven2</groupId>
@@ -642,16 +642,56 @@
                     <version>3.6.0</version>
                 </plugin>
                 <plugin>
-                    <groupId>org.sonatype.plugins</groupId>
-                    <artifactId>nexus-staging-maven-plugin</artifactId>
-                    <version>1.7.0</version>
-                    <configuration>
-                        <skipNexusStagingDeployMojo>true</skipNexusStagingDeployMojo>
-                    </configuration>
+                    <groupId>org.codehaus.mojo</groupId>
+                    <artifactId>versions-maven-plugin</artifactId>
+                    <version>2.26.0</version>
                     <executions>
                         <execution>
-                            <id>injected-nexus-deploy</id>
-                            <phase>none</phase>
+                            <id>default-cli</id>
+                            <phase>validate</phase>
+                            <goals>
+                                <goal>display-dependency-updates</goal>
+                            </goals>
+                            <configuration>
+                                <!--
+                                   Exclude several versions that we never want to update to since they are OLDER than
+                                   what we currently use.
+                                -->
+                                <ruleSet>
+                                    <rules>
+                                        <rule>
+                                            <ignoreVersions>
+                                                <ignoreVersion>
+                                                    <type>regex</type>
+                                                    <version>.*-M.*</version>
+                                                </ignoreVersion>
+                                                <ignoreVersion>
+                                                    <type>regex</type>
+                                                    <version>.*-beta-.*</version>
+                                                </ignoreVersion>
+                                                <ignoreVersion>
+                                                    <type>regex</type>
+                                                    <version>.*-RC.*</version>
+                                                </ignoreVersion>
+                                                <ignoreVersion>
+                                                    <type>regex</type>
+                                                    <version>.*payara.*</version>
+                                                </ignoreVersion>
+                                            </ignoreVersions>
+                                        </rule>
+                                        <rule>
+                                            <!-- Duplicates 2.0.1 -->
+                                            <groupId>jakarta.inject</groupId>
+                                            <artifactId>jakarta.inject-api</artifactId>
+                                            <ignoreVersions>
+                                                <ignoreVersion>
+                                                    <version>2.0.1.MR</version>
+                                                </ignoreVersion>
+                                            </ignoreVersions>
+                                        </rule>
+                                    </rules>
+                                </ruleSet>
+                            </configuration>
                         </execution>
                     </executions>
                 </plugin>
@@ -861,7 +901,7 @@
                     <plugin>
                         <groupId>org.owasp</groupId>
                         <artifactId>dependency-check-maven</artifactId>
-                        <version>12.2.0</version>
+                        <version>13.1.0</version>
                         <executions>
                             <execution>
                                 <goals>
