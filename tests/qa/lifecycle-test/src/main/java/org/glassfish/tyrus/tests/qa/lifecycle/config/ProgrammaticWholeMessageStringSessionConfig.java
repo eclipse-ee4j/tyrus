@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -18,6 +19,7 @@ package org.glassfish.tyrus.tests.qa.lifecycle.config;
 
 import java.util.Collections;
 import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 import jakarta.websocket.Endpoint;
@@ -37,6 +39,7 @@ public class ProgrammaticWholeMessageStringSessionConfig implements ServerApplic
         Set<ServerEndpointConfig> configSet = new HashSet<ServerEndpointConfig>();
         ServerEndpointConfig config = ServerEndpointConfig.Builder
                 .create(ProgrammaticWholeMessageStringSession.class, LifeCycleDeployment.LIFECYCLE_ENDPOINT_PATH)
+                .subprotocols(List.of("mikc10"))
                 .build();
         configSet.add(config);
         return configSet;
@@ -44,6 +47,6 @@ public class ProgrammaticWholeMessageStringSessionConfig implements ServerApplic
 
     @Override
     public Set<Class<?>> getAnnotatedEndpointClasses(Set<Class<?>> set) {
-        return Collections.EMPTY_SET;
+        return Collections.emptySet();
     }
 }

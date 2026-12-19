@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2013, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,15 +17,15 @@
 
 package org.glassfish.tyrus.tests.qa;
 
-import java.io.IOException;
-
 import jakarta.websocket.DeploymentException;
 
-import org.glassfish.tyrus.tests.qa.lifecycle.handlers.binary.AnnotatedPartialMessageByteBufferSession;
-import org.glassfish.tyrus.tests.qa.regression.Issue;
-import org.glassfish.tyrus.tests.qa.tools.IssueManipulator;
+import java.io.IOException;
 
+import org.glassfish.tyrus.tests.qa.lifecycle.handlers.binary.AnnotatedPartialMessageByteBufferSession;
+import org.glassfish.tyrus.tests.qa.tools.IssueManipulator;
 import org.junit.Test;
+
+import static org.glassfish.tyrus.tests.qa.tools.SessionController.SessionState.MESSAGE;
 
 /**
  * @author Michal Conos
@@ -34,7 +35,7 @@ public class LifeCycleAnnotatedByteBufferPartialMessageTest extends AbstractLife
     public void testLifeCycleAnnotatedByteBufferPartialMessage() throws DeploymentException, InterruptedException,
             IOException {
         IssueManipulator.disableAll();
-        lifeCycle(AnnotatedPartialMessageByteBufferSession.Server.class,
-                  AnnotatedPartialMessageByteBufferSession.Client.class);
+        lifeCycle(AnnotatedPartialMessageByteBufferSession.Server.class, AnnotatedPartialMessageByteBufferSession.Client.class,
+            MESSAGE.getMessage(), testConf.getURI(), null);
     }
 }

@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2023 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -13,29 +14,31 @@
  *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  */
-package org.glassfish.tyrus.test.artifacts;
 
-import org.apache.maven.model.Model;
-import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
-import org.junit.Assert;
-import org.junit.Test;
+package org.glassfish.tyrus.test.artifacts;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.Map;
 import java.util.Properties;
 
+import org.apache.maven.model.Model;
+import org.codehaus.plexus.util.xml.pull.XmlPullParserException;
+import org.junit.Assert;
+import org.junit.Test;
+
 public class ArchetypesTest {
-    public static final String[] archetypePoms = {
-            "../../archetypes/echo/src/main/resources/archetype-resources/pom.xml",
+    private static final String TYRUS_PROJECT_POM = System.getProperty("tyrusProjectPomXml");
+    private static final String[] ARCHETYPE_POMS = {
+        System.getProperty("archetypesPomXml"),
     };
 
     @Test
     public void testPropertiesVersion() throws XmlPullParserException, IOException {
-        Properties properties = MavenUtil.getModelFromFile("../../pom.xml").getProperties();
+        Properties properties = MavenUtil.getModelFromFile(TYRUS_PROJECT_POM).getProperties();
 //        System.out.println(properties);
         TestResult testResult = new TestResult();
-        for (String pom : archetypePoms) {
+        for (String pom : ARCHETYPE_POMS) {
             File pomFile = new File(pom);
             Assert.assertTrue("The pom file " + pom + " does not exist", pomFile.exists());
             Assert.assertTrue("The pom file " + pom + " cannot be read", pomFile.canRead());

@@ -16,19 +16,10 @@
 
 package org.glassfish.tyrus.tests.qa.tools;
 
-import java.io.File;
-import java.io.IOException;
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.HashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import org.apache.commons.io.FileUtils;
-import org.apache.commons.io.FilenameUtils;
 
 import org.glassfish.tyrus.tests.qa.regression.Issue;
 
@@ -40,20 +31,14 @@ public class IssueManipulator {
     private static final Map<Issue.IssueId, Issue> knownIssues = new EnumMap<Issue.IssueId, Issue>(Issue.IssueId.class);
 
     static {
-        knownIssues.put(
-                Issue.IssueId.TYRUS_93,
-                new Issue(Issue.IssueId.TYRUS_93, "ClientEndpoint session.getRequestURI()==null"));
-        knownIssues.put(
-                Issue.IssueId.TYRUS_94,
-                new Issue(Issue.IssueId.TYRUS_94, "ServerEndPoint: onError(): throwable.getCause()==null"));
-        knownIssues.put(
-                Issue.IssueId.TYRUS_101, new Issue(Issue.IssueId.TYRUS_101,
-                                                   "CloseReason not propagated to server side (when close() " +
-                                                           "initiated from client)"));
-        knownIssues.put(
-                Issue.IssueId.TYRUS_104, new Issue(Issue.IssueId.TYRUS_104,
-                                                   "session should raise IllegalStateException when Session" +
-                                                           ".getRemote() called on a closed session"));
+        knownIssues.put(Issue.IssueId.TYRUS_93,
+            new Issue(Issue.IssueId.TYRUS_93, "ClientEndpoint session.getRequestURI()==null"));
+        knownIssues.put(Issue.IssueId.TYRUS_94,
+            new Issue(Issue.IssueId.TYRUS_94, "ServerEndPoint: onError(): throwable.getCause()==null"));
+        knownIssues.put(Issue.IssueId.TYRUS_101, new Issue(Issue.IssueId.TYRUS_101,
+            "CloseReason not propagated to server side (when close() " + "initiated from client)"));
+        knownIssues.put(Issue.IssueId.TYRUS_104, new Issue(Issue.IssueId.TYRUS_104,
+            "session should raise IllegalStateException when Session" + ".getRemote() called on a closed session"));
     }
 
     private static final Logger logger = Logger.getLogger(IssueManipulator.class.getCanonicalName());

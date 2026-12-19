@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -142,12 +143,8 @@ public class ObjectInputStreamSessionImpl extends SessionLifeCycle<InputStream> 
             }
             if (obj instanceof SendMeSomething) {
                 SendMeSomething dst = (SendMeSomething) obj;
-                if (dst.getHow().equals(how) && dst.getWhat().equals(what) && dst.getWhen().equals(when) &&
-                        dst.isNice() == nice) {
-                    return true;
-                } else {
-                    return false;
-                }
+                return dst.getHow().equals(how) && dst.getWhat().equals(what) && dst.getWhen().equals(when)
+                    && dst.isNice() == nice;
             }
             return false;
         }

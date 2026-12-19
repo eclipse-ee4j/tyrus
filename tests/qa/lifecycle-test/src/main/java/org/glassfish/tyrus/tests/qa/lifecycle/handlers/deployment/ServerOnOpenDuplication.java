@@ -41,7 +41,7 @@ import org.glassfish.tyrus.tests.qa.tools.SessionController;
 public class ServerOnOpenDuplication {
 
     @ServerEndpoint(value = LifeCycleDeployment.LIFECYCLE_ENDPOINT_PATH + "/{id}")
-    static public class Server extends AnnotatedEndpoint {
+    public static class Server extends AnnotatedEndpoint {
 
         @Override
         public void createLifeCycle() {
@@ -80,7 +80,7 @@ public class ServerOnOpenDuplication {
     }
 
     @ClientEndpoint
-    static public class Client extends AnnotatedEndpoint {
+    public static class Client extends AnnotatedEndpoint {
 
         @Override
         public void createLifeCycle() {

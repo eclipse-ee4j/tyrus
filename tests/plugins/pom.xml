@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="UTF-8"?>
 <!--
     Copyright 2026 Contributors to the Eclipse Foundation.
     Copyright (c) 2025 Oracle and/or its affiliates. All rights reserved.
@@ -16,140 +17,141 @@
 
 -->
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
-        <groupId>org.eclipse.ee4j</groupId>
-        <artifactId>project</artifactId>
-        <version>1.0.9</version>
+        <groupId>org.glassfish.tyrus.tests</groupId>
+        <artifactId>tyrus-tests-project</artifactId>
+        <version>2.2.99-SNAPSHOT</version>
     </parent>
 
     <artifactId>plugins-tests</artifactId>
     <packaging>jar</packaging>
+
     <name>Tyrus Plugin Tests</name>
 
     <dependencies>
         <dependency>
             <groupId>org.junit.jupiter</groupId>
             <artifactId>junit-jupiter</artifactId>
-            <version>5.8.1</version>
             <scope>test</scope>
         </dependency>
     </dependencies>
 
     <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.sonatype.plugins</groupId>
-                    <artifactId>nexus-staging-maven-plugin</artifactId>
-                    <configuration>
-                        <skipNexusStagingDeployMojo>true</skipNexusStagingDeployMojo>
-                    </configuration>
-                    <executions>
-                        <execution>
-                            <id>injected-nexus-deploy</id>
-                            <phase>none</phase>
-                        </execution>
-                    </executions>
-                </plugin>
-            </plugins>
-        </pluginManagement>
+        <plugins>
+            <plugin>
+                <artifactId>maven-surefire-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>CreateUpdatableJar</id>
+                        <phase>generate-resources</phase>
+                        <configuration>
+                            <includes>
+                                <include>**/JarCreationTest</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <groupId>org.glassfish.tyrus.tools.plugins</groupId>
+                <artifactId>tyrus-jar-updater</artifactId>
+                <version>1.0.0</version>
+                <executions>
+                    <execution>
+                        <id>copyLegalToSources</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>update</goal>
+                        </goals>
+                        <configuration>
+                            <jar>${project.build.directory}/compressed.jar</jar>
+                            <files>
+                                <file>${project.basedir}/../../LICENSE.md</file>
+                                <file>${project.basedir}/../../NOTICE.md</file>
+                            </files>
+                            <dest>META-INF</dest>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copyNonExistingFile</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>update</goal>
+                        </goals>
+                        <configuration>
+                            <files>
+                                <file>${project.basedir}/none.md</file>
+                            </files>
+                            <jar>${project.build.directory}/compressed.jar</jar>
+                            <dest>META-INF/versions</dest>
+                            <ignoreOnError>true</ignoreOnError>
+                        </configuration>
+                    </execution>
+                    <execution>
+                        <id>copyVersions</id>
+                        <phase>pre-integration-test</phase>
+                        <goals>
+                            <goal>update</goal>
+                        </goals>
+                        <configuration>
+                            <files>
+                                <file>${project.basedir}/src/test/resources/module-info.clz</file>
+                            </files>
+                            <jar>${project.build.directory}/compressed.jar</jar>
+                            <dest>META-INF/versions/11</dest>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+            <plugin>
+                <artifactId>maven-failsafe-plugin</artifactId>
+                <executions>
+                    <execution>
+                        <id>VerifyUpdatableJar</id>
+                        <phase>integration-test</phase>
+                        <goals>
+                            <goal>integration-test</goal>
+                        </goals>
+                        <configuration>
+                            <includes>
+                                <include>**/JarCreatorIT</include>
+                            </includes>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
     </build>
 
     <profiles>
         <profile>
-            <id>notSkipTests</id>
+            <id>skipTests</id>
             <activation>
                 <property>
-                    <name>!skipTests</name>
+                    <name>skipTests</name>
                 </property>
             </activation>
             <build>
                 <plugins>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-surefire-plugin</artifactId>
-                        <executions>
-                            <execution>
-                                <id>CreateUpdatableJar</id>
-                                <phase>generate-resources</phase>
-                                <configuration>
-                                    <includes>
-                                        <include>**/JarCreationTest</include>
-                                    </includes>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
                     <plugin>
                         <groupId>org.glassfish.tyrus.tools.plugins</groupId>
                         <artifactId>tyrus-jar-updater</artifactId>
                         <version>1.0.0</version>
                         <executions>
                             <execution>
-                                <id>copyLegal</id>
-                                <phase>pre-integration-test</phase>
-                                <goals>
-                                    <goal>update</goal>
-                                </goals>
-                                <configuration>
-                                    <jar>${project.build.directory}/compressed.jar</jar>
-                                    <files>
-                                        <file>${project.basedir}/../../LICENSE.md</file>
-                                        <file>${project.basedir}/../../NOTICE.md</file>
-                                    </files>
-                                    <dest>META-INF</dest>
-                                </configuration>
+                                <id>copyLegalToSources</id>
+                                <phase />
                             </execution>
                             <execution>
                                 <id>copyNonExistingFile</id>
-                                <phase>pre-integration-test</phase>
-                                <goals>
-                                    <goal>update</goal>
-                                </goals>
-                                <configuration>
-                                    <files>
-                                        <file>${project.basedir}/none.md</file>
-                                    </files>
-                                    <jar>${project.build.directory}/compressed.jar</jar>
-                                    <dest>META-INF/versions</dest>
-                                    <ignoreOnError>true</ignoreOnError>
-                                </configuration>
+                                <phase />
                             </execution>
                             <execution>
                                 <id>copyVersions</id>
-                                <phase>pre-integration-test</phase>
-                                <goals>
-                                    <goal>update</goal>
-                                </goals>
-                                <configuration>
-                                    <files>
-                                        <file>${project.basedir}/src/test/resources/module-info.clz</file>
-                                    </files>
-                                    <jar>${project.build.directory}/compressed.jar</jar>
-                                    <dest>META-INF/versions/11</dest>
-                                </configuration>
-                            </execution>
-                        </executions>
-                    </plugin>
-                    <plugin>
-                        <groupId>org.apache.maven.plugins</groupId>
-                        <artifactId>maven-failsafe-plugin</artifactId>
-                        <version>3.5.3</version>
-                        <executions>
-                            <execution>
-                                <id>VerifyUpdatableJar</id>
-                                <phase>integration-test</phase>
-                                <goals>
-                                    <goal>integration-test</goal>
-                                </goals>
-                                <configuration>
-                                    <includes>
-                                        <include>**/JarCreatorIT</include>
-                                    </includes>
-                                </configuration>
+                                <phase />
                             </execution>
                         </executions>
                     </plugin>

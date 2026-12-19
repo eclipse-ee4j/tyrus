@@ -1,5 +1,6 @@
 /*
- * Copyright (c) 2010, 2024 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
+ * Copyright (c) 2010, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -214,7 +215,6 @@ class GrizzlyClientFilter extends BaseFilter {
      * @throws IOException TODO
      */
     @Override
-    @SuppressWarnings("unchecked")
     public NextAction handleRead(FilterChainContext ctx) throws IOException {
         if (done) {
             return ctx.getStopAction();
@@ -308,14 +308,10 @@ class GrizzlyClientFilter extends BaseFilter {
             public void close() {
                 super.close();
                 try {
-                    if (sharedTransport) {
-                        connection.close();
-                    } else {
-                        connection.getTransport().shutdownNow();
-                    }
+                    closeConnection(sharedTransport);
                 } catch (IOException e) {
-                    Logger.getLogger(GrizzlyClientFilter.class.getName())
-                          .log(Level.INFO, "Exception thrown during shutdown.", e);
+                    Logger.getLogger(GrizzlyClientFilter.class.getName()).log(Level.WARNING,
+                        "Exception thrown during shutdown.", e);
                 }
             }
         };
@@ -326,9 +322,6 @@ class GrizzlyClientFilter extends BaseFilter {
                 new org.glassfish.tyrus.spi.Connection.CloseListener() {
                     @Override
                     public void close(CloseReason reason) {
-                        // TODO?
-                        // Writer.close() should be called anyway, so is there a need for a CloseListener on client
-                        // side?
                         grizzlyWriter.close();
                     }
                 }
@@ -363,21 +356,18 @@ class GrizzlyClientFilter extends BaseFilter {
         final AttributeHolder attributeHolder = ctx.getAttributes();
         if (attributeHolder != null) {
             final Object attribute = attributeHolder.getAttribute(ATTR_NAME);
-            if (attribute != null) {
+            if (attribute == null) {
+                attributeHolder.setAttribute(ATTR_NAME, true);
+            } else {
                 // handshake was already performed on this context.
                 return ctx.getInvokeAction();
-            } else {
-                attributeHolder.setAttribute(ATTR_NAME, true);
             }
         }
-
-
         if (content.getContent().hasRemaining()) {
             return ctx.getRerunFilterAction();
-        } else {
-            content.recycle();
-            return ctx.getStopAction();
         }
+        content.recycle();
+        return ctx.getStopAction();
     }
 
     private static UpgradeResponse getUpgradeResponse(HttpResponsePacket httpResponsePacket) {
@@ -414,7 +404,7 @@ class GrizzlyClientFilter extends BaseFilter {
 
         StringBuilder sb = new StringBuilder();
         final URI uri = URI.create(request.getRequestUri());
-        sb.append(uri.getPath());
+        sb.append(uri.getRawPath());
         final String query = uri.getQuery();
         if (query != null) {
             sb.append('?').append(isDoubleEncodedQuery(query) ? query : uri.getRawQuery());
@@ -442,6 +432,13 @@ class GrizzlyClientFilter extends BaseFilter {
 
     private static boolean isDoubleEncodedQuery(String query) {
         final int size = query.length();
+        for (int i = 0; i < size; i++) {
+            final char c = query.charAt(i);
+            // a decoded CR, LF, space or other control character must never reach the request line
+            if (c <= ' ' || c >= 0x7f) {
+                return false;
+            }
+        }
         int index = -1;
         while ((index = query.indexOf('%', index + 1)) != -1 && index < size - 2) {
             char c1 = query.charAt(index + 1);
