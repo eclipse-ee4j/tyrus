@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2017 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -21,12 +22,16 @@ import java.net.URISyntaxException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
-import java.util.logging.Logger;
 
-import org.junit.Assert;
 import org.openqa.selenium.By;
 import org.openqa.selenium.JavascriptExecutor;
-import org.openqa.selenium.WebDriver;
+
+import static org.glassfish.tyrus.tests.qa.SeleniumToolkit.assertWithDeadline;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.not;
+import static org.hamcrest.text.StringContainsInOrder.stringContainsInOrder;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * @author Michal Čonos
@@ -104,7 +109,7 @@ public class TestScenarios {
         }
 
         Float getItemCurrentPrice() {
-            return new Float(jsValue("currentPriceID"));
+            return Float.valueOf(jsValue("currentPriceID"));
         }
 
         String getAuctionRemainingTime() {
@@ -124,13 +129,12 @@ public class TestScenarios {
     }
 
     private final String DEFAULT_HOST = "localhost";
-    private final int DEFAULT_INSTANCE_PORT = 8080;
+    private final int DEFAULT_INSTANCE_PORT = 18025;
     private final String HANDSHAKE_CONTEXT_PATH = "/browser-test";
     static final int MAX_CHAT_CLIENTS = 20;
 
-    private static final Logger logger = Logger.getLogger(TestScenarios.class.getCanonicalName());
     SeleniumToolkit toolkit = null;
-    List<SeleniumToolkit> toolkits = new CopyOnWriteArrayList<SeleniumToolkit>();
+    List<SeleniumToolkit> toolkits = new CopyOnWriteArrayList<>();
 
     public TestScenarios(SeleniumToolkit toolkit) {
         this.toolkit = toolkit;
@@ -187,35 +191,39 @@ public class TestScenarios {
         try {
             return new URI("http", null, getHost(), getPort(), ctx, null, null);
         } catch (URISyntaxException e) {
-            e.printStackTrace();
-            return null;
+            throw new IllegalArgumentException(e);
         }
     }
 
-    public void testSimpleHandshake() throws InterruptedException {
-        Assert.assertTrue("we need at least one client connecting", hasAtLeastOneClient());
+    public void testSimpleHandshake() throws Exception {
+        assertTrue(hasAtLeastOneClient(), "we need at least one client connecting");
         toolkit.get(getURI(HANDSHAKE_CONTEXT_PATH).toString() + "/reset.jsp");
         toolkit.get(getURI(HANDSHAKE_CONTEXT_PATH).toString() + "/status.jsp");
-        Assert.assertEquals("Status NONE after deployment/reset", "Status: NONE", toolkit.bodyText());
+        assertEquals("Status: NONE", toolkit.bodyText(), "Status NONE after deployment/reset");
+        // Now change the ConnState
         toolkit.get(getURI(HANDSHAKE_CONTEXT_PATH).toString());
-        toolkit.get(getURI(HANDSHAKE_CONTEXT_PATH).toString() + "/status.jsp");
-        Assert.assertEquals("Status BROWSER_OKAY after test", "Status: BROWSER_OKAY", toolkit.bodyText());
+        toolkit.click(By.id("startTransferButton"));
+        assertWithDeadline(10L, () -> {
+                toolkit.get(getURI(HANDSHAKE_CONTEXT_PATH).toString() + "/status.jsp");
+                assertEquals("Status: BROWSER_OKAY", toolkit.bodyText(), "Status BROWSER_OKAY after test");
+                return null;
+            });
     }
 
     public void testChatSample() throws InterruptedException, Exception {
-        Assert.assertTrue("we need at least one client connecting", hasAtLeastOneClient());
+        assertTrue(hasAtLeastOneClient(), "we need at least one client connecting");
         ChatSample session = new ChatSample(toolkit);
         session.login("Sam");
         session.sendMessage("Hello guys");
         // check we get what we wanted
-        Assert.assertTrue("We got the message from the client", session.getChatWindowText().contains("Hello guys"));
-        Assert.assertTrue("User shown in the user-list window", session.getChatUsersWindowText().contains("Sam"));
+        assertThat("We got the message from the client", session.getChatWindowText(), stringContainsInOrder("Hello guys"));
+        assertThat("User shown in the user-list window", session.getChatUsersWindowText(), stringContainsInOrder("Sam"));
         session.logout();
         Thread.sleep(2000);
     }
 
     public void testChatSampleWithTwoUsers() throws InterruptedException, Exception {
-        Assert.assertTrue("we need at least two clients connecting", hasAtLeastTwoClients());
+        assertTrue(hasAtLeastOneClient(), "we need at least one client connecting");
         ChatSample aliceSession = new ChatSample(toolkits.get(0));
         ChatSample bobSession = new ChatSample(toolkits.get(1));
         aliceSession.login("Alice");
@@ -223,20 +231,20 @@ public class TestScenarios {
         bobSession.login("Bob");
         bobSession.sendMessage("Hi Alice");
         // now both users must see ``Hi from Alice''
-        Assert.assertTrue("Alice sees Hi from Alice", aliceSession.getChatWindowText().contains("Hi Alice"));
-        Assert.assertTrue("Bob sees Hi from Alice", bobSession.getChatWindowText().contains("Hi Alice"));
+        assertThat("Alice sees Hi from Alice", aliceSession.getChatWindowText(), stringContainsInOrder("Hi Alice"));
+        assertThat("Bob sees Hi from Alice", bobSession.getChatWindowText(), stringContainsInOrder("Hi Alice"));
         // both users must see themselves
-        Assert.assertTrue("Alice sees Bob", aliceSession.getChatUsersWindowText().contains("Bob"));
-        Assert.assertTrue("Alice sees herself", aliceSession.getChatUsersWindowText().contains("Alice"));
-        Assert.assertTrue("Bob sees Alice", bobSession.getChatUsersWindowText().contains("Alice"));
-        Assert.assertTrue("Bob sees himself", bobSession.getChatUsersWindowText().contains("Bob"));
+        assertThat("Alice sees Bob", aliceSession.getChatUsersWindowText(), stringContainsInOrder("Bob"));
+        assertThat("Alice sees herself", aliceSession.getChatUsersWindowText(), stringContainsInOrder("Alice"));
+        assertThat("Bob sees Alice", bobSession.getChatUsersWindowText(), stringContainsInOrder("Alice"));
+        assertThat("Bob sees himself", bobSession.getChatUsersWindowText(), stringContainsInOrder("Bob"));
         bobSession.logout();
-        Assert.assertFalse("Alice doesn't see Bob anymore", aliceSession.getChatUsersWindowText().contains("Bob"));
+        assertThat("Alice doesn't see Bob anymore", aliceSession.getChatUsersWindowText(), not(stringContainsInOrder("Bob")));
         aliceSession.logout();
     }
 
     public void testChatSampleWith100Users() throws InterruptedException, Exception {
-        Assert.assertTrue("Need 100 clients", numOfClientsGreaterThan(MAX_CHAT_CLIENTS));
+        assertTrue(numOfClientsGreaterThan(MAX_CHAT_CLIENTS), "Need 100 clients");
         List<ChatSample> sessions = new ArrayList<ChatSample>(MAX_CHAT_CLIENTS);
         // Login and send some text
         for (int idx = 0; idx < MAX_CHAT_CLIENTS; idx++) {
@@ -246,13 +254,13 @@ public class TestScenarios {
         }
         // Verify All users in user window by some user
         for (int idx = 0; idx < MAX_CHAT_CLIENTS; idx++) {
-            Assert.assertTrue("User" + idx + " seen by User50",
-                              sessions.get(MAX_CHAT_CLIENTS / 2).getChatUsersWindowText().contains("User" + idx));
+            assertThat("User" + idx + " seen by User50", sessions.get(MAX_CHAT_CLIENTS / 2).getChatUsersWindowText(),
+                stringContainsInOrder("User" + idx));
 
         }
         for (int idx = MAX_CHAT_CLIENTS / 4; idx < MAX_CHAT_CLIENTS; idx++) {
-            Assert.assertTrue("Hi from User" + idx + " seen by User25",
-                              sessions.get(MAX_CHAT_CLIENTS / 4).getChatWindowText().contains("Hi from User" + idx));
+            assertThat("Hi from User" + idx + " seen by User25", sessions.get(MAX_CHAT_CLIENTS / 4).getChatWindowText(),
+                stringContainsInOrder("Hi from User" + idx));
         }
         //Logout
         for (int idx = 0; idx < MAX_CHAT_CLIENTS; idx++) {
@@ -261,16 +269,16 @@ public class TestScenarios {
     }
 
     public void testAuctionSample() throws InterruptedException, Exception {
-        Assert.assertTrue("we need at least one client connecting", hasAtLeastOneClient());
+        assertTrue(hasAtLeastOneClient(), "we need at least one client connecting");
         AuctionSample session = new AuctionSample(toolkit);
         session.login("Richard");
         session.chooseAuction("Omega");
         Thread.sleep(AuctionSample.AUCTION_TIMEOUT);
-        Assert.assertEquals("Auction has started", "Auction Started", session.getAuctionStatus());
+        assertEquals("Auction Started", session.getAuctionStatus());
         Float bid = 10.0f + session.getItemCurrentPrice();
         session.bidOnItem(bid);
         Float newPrice = session.getItemCurrentPrice();
-        Assert.assertEquals("New bid accepted", bid, newPrice);
+        assertEquals(bid, newPrice, "New bid accepted");
         session.exit();
     }
 

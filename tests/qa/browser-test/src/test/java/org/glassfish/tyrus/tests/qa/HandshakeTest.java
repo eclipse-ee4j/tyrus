@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2012, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,16 +17,6 @@
 
 package org.glassfish.tyrus.tests.qa;
 
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.util.HashSet;
-import java.util.Set;
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.TimeUnit;
-import java.util.logging.Level;
-import java.util.logging.Logger;
-
 import jakarta.websocket.ClientEndpointConfig;
 import jakarta.websocket.DeploymentException;
 import jakarta.websocket.Endpoint;
@@ -33,12 +24,23 @@ import jakarta.websocket.EndpointConfig;
 import jakarta.websocket.MessageHandler;
 import jakarta.websocket.Session;
 
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
+import java.util.logging.Logger;
+
 import org.glassfish.tyrus.client.ClientManager;
 import org.glassfish.tyrus.server.Server;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Test;
 
-import org.junit.Test;
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.fail;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * @author Pavel Bucek
@@ -46,34 +48,25 @@ import static org.junit.Assert.fail;
  */
 public class HandshakeTest {
 
-    private final String CONTEXT_PATH = "/browser-test";
-    private final String DEFAULT_HOST = "localhost";
-    private final int DEFAULT_PORT = 8025;
-    private final Set<Class<?>> endpointClasses = new HashSet<Class<?>>() {
-        {
-            add(HandshakeBean.class);
-        }
-    };
+    private static final String CONTEXT_PATH = "/handshake-test";
+    private static final String DEFAULT_HOST = "localhost";
+    private static final int DEFAULT_PORT = 18025;
+    private static Server server;
 
-    /**
-     * Start embedded server unless "tyrus.test.host" system property is
-     * specified.
-     *
-     * @return new {@link Server} instance or {@code null} if "tyrus.test.host"
-     *         system property is set.
-     */
-    private Server startServer() throws DeploymentException {
-        final String host = System.getProperty("tyrus.test.host");
-        if (host == null) {
-            final Server server = new Server(DEFAULT_HOST, DEFAULT_PORT, CONTEXT_PATH, null, endpointClasses);
-            server.start();
-            return server;
-        } else {
-            return null;
+    @BeforeAll
+    public static void startServer() throws DeploymentException {
+        server = new Server(getHost(), getPort(), CONTEXT_PATH, null, Set.of(HandshakeBean.class));
+        server.start();
+    }
+
+    @AfterAll
+    public static void stopServer() {
+        if (server != null) {
+            server.stop();
         }
     }
 
-    private String getHost() {
+    private static String getHost() {
         final String host = System.getProperty("tyrus.test.host");
         if (host != null) {
             return host;
@@ -81,7 +74,7 @@ public class HandshakeTest {
         return DEFAULT_HOST;
     }
 
-    private int getPort() {
+    private static int getPort() {
         final String port = System.getProperty("tyrus.test.port");
         if (port != null) {
             try {
@@ -95,25 +88,15 @@ public class HandshakeTest {
 
     private URI getURI() {
         try {
-            return new URI("ws", null, getHost(), getPort(), CONTEXT_PATH + "/chat", null, null);
+            return new URI("ws", null, getHost(), getPort(), CONTEXT_PATH + "/handshake", null, null);
         } catch (URISyntaxException e) {
-            e.printStackTrace();
-            return null;
-        }
-    }
-
-    private void stopServer(Server server) {
-        if (server != null) {
-            server.stop();
+            throw new IllegalArgumentException(e);
         }
     }
 
     @Test
     public void testChatBean() throws DeploymentException, InterruptedException, IOException {
-        final Server server = startServer();
-
         final CountDownLatch stopConversation = new CountDownLatch(1);
-
         final ClientManager client = ClientManager.createClient();
         client.connectToServer(new Endpoint() {
             ConnState state = ConnState.NONE;
@@ -130,7 +113,7 @@ public class HandshakeTest {
 
                             try {
                                 System.out.println("RECEIVED: " + message);
-                                assertEquals(message, state.getSendMsg());
+                                assertEquals(state.getSendMsg(), message);
                                 if (!sendOver) {
                                     System.out.println("SENDING : " + state.getExpMsg());
                                     session.getBasicRemote().sendText(state.getExpMsg());
@@ -148,7 +131,6 @@ public class HandshakeTest {
                         }
                     });
 
-
                     System.out.println("SENDING : " + state.getExpMsg());
                     session.getBasicRemote().sendText(state.getExpMsg());
                     state = ConnState.next(state.getExpMsg(), state);
@@ -163,7 +145,5 @@ public class HandshakeTest {
         if (stopConversation.getCount() != 0) {
             fail();
         }
-
-        stopServer(server);
     }
 }

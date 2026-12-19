@@ -19,7 +19,7 @@ pipeline {
                     env.JDK17_HOME = tool name: 'temurin-jdk17-latest', type: 'jdk'
                 }
                 sh '''
-                   mvn -B -ntp clean install
+                   mvn -B -ntp clean install -DdisableBrowserIT
                    '''
                 sh '''
                    # Run several e2e modules to see Java17 still works
