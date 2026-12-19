@@ -51,7 +51,7 @@
                 <executions>
                     <execution>
                         <id>copyLegal</id>
-                        <phase/>
+                        <phase />
                     </execution>
                 </executions>
             </plugin>

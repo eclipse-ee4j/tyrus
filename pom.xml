@@ -74,9 +74,7 @@
         </mailingList>
     </mailingLists>
 
-    <scm child.scm.connection.inherit.append.path="false"
-     child.scm.developerConnection.inherit.append.path="false"
-     child.scm.url.inherit.append.path="false">
+    <scm child.scm.connection.inherit.append.path="false" child.scm.developerConnection.inherit.append.path="false" child.scm.url.inherit.append.path="false">
         <connection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus.git</connection>
         <developerConnection>scm:git:ssh://git@github.com/eclipse-ee4j/tyrus.git</developerConnection>
         <url>https://github.com/eclipse-ee4j/tyrus</url>
