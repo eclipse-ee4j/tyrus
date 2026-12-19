@@ -16,14 +16,12 @@
 
 package org.glassfish.tyrus.tests.qa;
 
-import java.io.IOException;
-
 import jakarta.websocket.DeploymentException;
 
-import org.glassfish.tyrus.tests.qa.lifecycle.handlers.deployment.ServerOnCloseDuplication;
-import org.glassfish.tyrus.tests.qa.regression.Issue;
-import org.glassfish.tyrus.tests.qa.tools.IssueManipulator;
+import java.io.IOException;
 
+import org.glassfish.tyrus.tests.qa.lifecycle.handlers.deployment.ServerOnCloseDuplication;
+import org.glassfish.tyrus.tests.qa.tools.IssueManipulator;
 import org.junit.Test;
 
 /**
@@ -34,6 +32,6 @@ public class ServerOnCloseDuplicationTest extends AbstractLifeCycleTestBase {
     public void testServerOnCloseDuplication() throws DeploymentException, IOException {
         IssueManipulator.disableAll();
         multipleDeployment(ServerOnCloseDuplication.Server.class, ServerOnCloseDuplication.Client.class,
-                           "Multiple methods using @OnClose annotation");
+                           "onClose and onClose. The latter will be ignored");
     }
 }

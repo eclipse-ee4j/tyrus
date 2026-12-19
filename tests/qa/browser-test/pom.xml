@@ -212,17 +212,6 @@
                 </executions>
             </plugin>
             <plugin>
-                <groupId>org.glassfish.tyrus.tools.plugins</groupId>
-                <artifactId>tyrus-jar-updater</artifactId>
-                <version>1.0.0</version>
-                <executions>
-                    <execution>
-                        <id>copyLegal</id>
-                        <phase/>
-                    </execution>
-                </executions>
-            </plugin>
-            <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>exec-maven-plugin</artifactId>
                 <executions>

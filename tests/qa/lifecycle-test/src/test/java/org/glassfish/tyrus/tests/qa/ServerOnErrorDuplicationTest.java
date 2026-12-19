@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2013, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -33,6 +34,6 @@ public class ServerOnErrorDuplicationTest extends AbstractLifeCycleTestBase {
     public void testServerOnErrorDuplication() throws DeploymentException, IOException {
         IssueManipulator.disableAll();
         multipleDeployment(ServerOnErrorDuplication.Server.class, ServerOnErrorDuplication.Client.class,
-                           "Multiple methods using @OnError annotation");
+                           "Multiple methods using OnError annotation");
     }
 }

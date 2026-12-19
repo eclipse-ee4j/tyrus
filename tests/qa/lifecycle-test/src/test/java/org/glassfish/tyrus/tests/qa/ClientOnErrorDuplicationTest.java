@@ -34,6 +34,6 @@ public class ClientOnErrorDuplicationTest extends AbstractLifeCycleTestBase {
     public void testClientOnErrorDuplication() throws DeploymentException, IOException {
         IssueManipulator.disableAll();
         multipleDeployment(ClientOnErrorDuplication.Server.class, ClientOnErrorDuplication.Client.class,
-                           "Multiple methods using @OnError annotation");
+                           "Multiple methods using OnError annotation");
     }
 }
