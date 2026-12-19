@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2014, 2020 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2014, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -39,6 +39,22 @@ public final class ClientProperties {
      * Value must be {@code int} and represents handshake timeout in milliseconds. Default value is 30000 (30 seconds).
      */
     public static final String HANDSHAKE_TIMEOUT = "org.glassfish.tyrus.client.ClientManager.ContainerTimeout";
+
+    /**
+     * Property usable in {@link ClientManager#getProperties()}.
+     * <p>
+     * Value must be {@code int} and represents the timeout in milliseconds for establishing the underlying TCP
+     * (or TLS) socket connection, before any WebSocket handshake data is exchanged. Default value is 30000
+     * (30 seconds).
+     * <p>
+     * Without this timeout, a connection attempt whose underlying socket connect never completes nor fails -
+     * for example when a network device silently drops the connection attempt - would hang indefinitely, since
+     * {@link #HANDSHAKE_TIMEOUT} only bounds the time waiting for the handshake response after the socket has
+     * already connected.
+     *
+     * @see #HANDSHAKE_TIMEOUT
+     */
+    public static final String SOCKET_CONNECT_TIMEOUT = "org.glassfish.tyrus.client.socketConnectTimeout";
 
     /**
      * Property usable in {@link ClientManager#getProperties()}.
@@ -214,6 +230,10 @@ public final class ClientProperties {
      * <li>{@code 307 - Temporary Redirect (since HTTP/1.1)}</li>
      * <li>{@code 308 - Permanent Redirect (Experimental RFC; RFC 7238)}</li>
      * </ul>
+     * <p>
+     * Credentials are bound to the host of the {@link URI} passed to {@code connectToServer}: when a redirect points
+     * to a different host, the {@code Authorization} header is not forwarded there and an HTTP 401 response from that
+     * host fails the handshake instead of being answered with {@link #CREDENTIALS}.
      *
      * @see #REDIRECT_THRESHOLD
      */

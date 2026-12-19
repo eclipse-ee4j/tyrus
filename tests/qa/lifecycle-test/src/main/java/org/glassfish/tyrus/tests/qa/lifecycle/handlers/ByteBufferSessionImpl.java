@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,6 +17,8 @@
 
 package org.glassfish.tyrus.tests.qa.lifecycle.handlers;
 
+import jakarta.websocket.Session;
+
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.ArrayList;
@@ -23,8 +26,6 @@ import java.util.List;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
-
-import jakarta.websocket.Session;
 
 import org.glassfish.tyrus.tests.qa.lifecycle.SessionConversation;
 import org.glassfish.tyrus.tests.qa.lifecycle.SessionLifeCycle;
@@ -71,19 +72,24 @@ public class ByteBufferSessionImpl extends SessionLifeCycle<ByteBuffer> implemen
         logger.log(Level.INFO, "compare:{0}", b1.compareTo(b2));
         //return 0==b1.compareTo(b2);
         //return b1.array().equals(b2.array());
-        return bb_equal(b1.array(), b2.array());
+        return bb_equal(b1, b2);
     }
 
-    boolean bb_equal(final byte[] b1, final byte[] b2) {
-        if (b1.length != b2.length) {
-            logger.log(Level.SEVERE, "arrays not equal! {0} {1}", new Object[]{b1.length, b2.length});
-            return false;
-        }
-        for (int idx = 0; idx < b1.length; idx++) {
-            if (b1[idx] != b2[idx]) {
-                logger.log(Level.SEVERE, "Arrays mismatch at index: {0}", idx);
-                return false;
+    boolean bb_equal(final ByteBuffer b1, final ByteBuffer b2) {
+        int index = 0;
+        while (b1.hasRemaining() && b2.hasRemaining()) {
+            if (b1.get() != b2.get()) {
+                logger.log(Level.SEVERE, "Arrays mismatch at index: {0}", index);
             }
+            index++;
+        }
+        boolean b1HasRemaining = b1.hasRemaining();
+        boolean b2HasRemaining = b2.hasRemaining();
+        if (b1HasRemaining && !b2HasRemaining) {
+            throw new AssertionError("b2 has less bytes than b1. Last index: " + index);
+        }
+        if (!b1HasRemaining && b2HasRemaining) {
+            throw new AssertionError("b2 has more bytes than b1. Last index: " + index);
         }
         return true;
     }
@@ -97,19 +103,21 @@ public class ByteBufferSessionImpl extends SessionLifeCycle<ByteBuffer> implemen
 
     @Override
     public void startTalk(final Session s) throws IOException {
-        ByteBuffer bb = ByteBuffer.allocate(messageSize);
         s.getBasicRemote().sendBinary(messageToSend);
-
     }
 
     @Override
     public void onServerMessageHandler(ByteBuffer message, Session session) throws IOException {
-        session.getBasicRemote().sendBinary(message);
+        if (session.isOpen()) {
+            session.getBasicRemote().sendBinary(message);
+        }
     }
 
     @Override
     public void onServerMessageHandler(ByteBuffer message, Session session, boolean last) throws IOException {
-        session.getBasicRemote().sendBinary(message, last);
+        if (session.isOpen()) {
+            session.getBasicRemote().sendBinary(message, last);
+        }
     }
 
     @Override

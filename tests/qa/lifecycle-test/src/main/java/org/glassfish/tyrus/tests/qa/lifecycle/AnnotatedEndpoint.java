@@ -27,7 +27,7 @@ import org.glassfish.tyrus.tests.qa.tools.SessionController;
 /**
  * @author Michal Čonos
  */
-abstract public class AnnotatedEndpoint {
+public abstract class AnnotatedEndpoint {
 
     protected static final Logger logger = Logger.getLogger(AnnotatedEndpoint.class.getCanonicalName());
     protected SessionLifeCycle lifeCycle;

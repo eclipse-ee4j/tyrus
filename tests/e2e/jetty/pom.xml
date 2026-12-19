@@ -16,7 +16,7 @@
 
 -->
 
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/maven-v4_0_0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
     <parent>
@@ -25,8 +25,8 @@
         <version>2.2.99-SNAPSHOT</version>
     </parent>
 
-    <packaging>pom</packaging>
     <artifactId>tyrus-tests-e2e-jetty</artifactId>
+    <packaging>pom</packaging>
 
     <name>Tyrus End-to-End Tests running on Jetty</name>
 
@@ -65,19 +65,20 @@
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
-                <tyrus.test.port2>8026</tyrus.test.port2>
+                <tyrus.test.port>18025</tyrus.test.port>
+                <tyrus.test.port2>18026</tyrus.test.port2>
             </properties>
             <build>
                 <pluginManagement>
                     <plugins>
                         <plugin>
-                            <groupId>org.eclipse.jetty</groupId>
-                            <artifactId>jetty-maven-plugin</artifactId>
-                            <version>11.0.26</version>
+                            <groupId>org.eclipse.jetty.ee11</groupId>
+                            <artifactId>jetty-ee11-maven-plugin</artifactId>
+                            <version>12.1.16</version>
                             <configuration>
                                 <stopPort>${tyrus.test.port2}</stopPort>
                                 <stopKey>STOP</stopKey>
-                                <stopWait>5</stopWait>
+                                <stopWait>10</stopWait>
                                 <webApp>
                                     <contextPath>/</contextPath>
                                 </webApp>

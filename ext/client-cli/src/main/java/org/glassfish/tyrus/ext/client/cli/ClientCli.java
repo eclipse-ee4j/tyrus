@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2013, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -14,14 +15,8 @@
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  */
 
-package org.glassfish.tyrus.ext.client.cli;
 
-import java.io.FileDescriptor;
-import java.io.FileInputStream;
-import java.io.IOException;
-import java.net.URI;
-import java.net.URISyntaxException;
-import java.nio.ByteBuffer;
+package org.glassfish.tyrus.ext.client.cli;
 
 import jakarta.websocket.CloseReason;
 import jakarta.websocket.DeploymentException;
@@ -32,12 +27,19 @@ import jakarta.websocket.PongMessage;
 import jakarta.websocket.Session;
 import jakarta.websocket.WebSocketContainer;
 
-import org.glassfish.tyrus.client.ClientManager;
+import java.io.IOException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.nio.ByteBuffer;
 
-import jline.TerminalFactory;
-import jline.console.ConsoleReader;
-import jline.console.CursorBuffer;
-import jline.console.completer.StringsCompleter;
+import org.glassfish.tyrus.client.ClientManager;
+import org.glassfish.tyrus.client.ClientProperties;
+import org.jline.reader.LineReader;
+import org.jline.reader.LineReaderBuilder;
+import org.jline.reader.impl.completer.StringsCompleter;
+import org.jline.terminal.Terminal;
+import org.jline.terminal.TerminalBuilder;
+
 
 /**
  * Simple WebSocket CLI client, handy tool usable for simple endpoint testing.
@@ -58,10 +60,10 @@ public class ClientCli {
      */
     @jakarta.websocket.ClientEndpoint
     public static class ClientEndpoint {
-        private final ConsoleReader console;
+        private final LineReader reader;
 
-        public ClientEndpoint(ConsoleReader console) {
-            this.console = console;
+        public ClientEndpoint(LineReader reader) {
+            this.reader = reader;
         }
 
         @OnMessage
@@ -73,8 +75,6 @@ public class ClientCli {
         public void onMessage(byte[] buffer) throws IOException {
 
             // Covert into octets, must be a better way to do this
-            //
-            //
             StringBuilder sb = new StringBuilder();
             for (int i = 0; i < buffer.length && i < 1024; i++) {
                 sb.append("0x");
@@ -106,20 +106,20 @@ public class ClientCli {
         }
 
         private void print(String prefix, String message) throws IOException {
-            ClientCli.print(console, prefix, message);
+            ClientCli.print(reader, prefix, message);
         }
     }
 
-    public static void main(String[] args) throws IOException, DeploymentException, InterruptedException {
+    public static void main(String[] args) throws Exception {
 
         final ClientManager clientManager = new ClientManager();
 
-        try {
-            final ConsoleReader console = new ConsoleReader(
-                    NAME, new FileInputStream(FileDescriptor.in), System.out, null);
-
-            console.addCompleter(new StringsCompleter("open", "close", "send", "ping", "exit", "quit", "help"));
-            console.setPrompt(getPrompt());
+        try (Terminal terminal = TerminalBuilder.builder().system(true).build()) {
+            LineReader reader = LineReaderBuilder.builder()
+                    .terminal(terminal)
+                    .appName("ddd")
+                    .completer(new StringsCompleter("open", "close", "send", "ping", "exit", "quit", "help"))
+                    .build();
 
             if (args.length > 0) {
 
@@ -132,9 +132,9 @@ public class ClientCli {
                     if (arg.equals("--proxy")) {
                         if (i < args.length) {
                             final String proxyUrl = args[i++];
-                            clientManager.getProperties().put(ClientManager.PROXY_URI, proxyUrl);
+                            clientManager.getProperties().put(ClientProperties.PROXY_URI, proxyUrl);
                         } else {
-                            ClientCli.print(console, null, String.format("--proxy requires an argument (url)"), false);
+                            ClientCli.print(reader, null, String.format("--proxy requires an argument (url)"), false);
                         }
                     }
 
@@ -152,20 +152,19 @@ public class ClientCli {
                                 + "\n\tquit | exit : exit this tool"
                                 + "\n\thelp : display this message";
 
-                        ClientCli.print(console, null, help, false);
+                        ClientCli.print(reader, null, help, false);
                         return;
                     }
                 }
 
                 if (i == (args.length - 1)) {
-                    connectToURI(console, args[i], clientManager);
-                    console.getHistory().add("open " + args[i]);
-                    console.setPrompt(getPrompt());
+                    connectToURI(reader, args[i], clientManager);
+                    reader.getHistory().add("open " + args[i]);
                     i++;
                 }
 
                 if (i != args.length) {
-                    ClientCli.print(console, null, String.format("Invalid argument count, usage cmd [--proxy "
+                    ClientCli.print(reader, null, String.format("Invalid argument count, usage cmd [--proxy "
                                                                          + "proxyUrl] [ws uri]"), false);
                     return;
                 }
@@ -173,24 +172,24 @@ public class ClientCli {
 
             String line;
             mainLoop:
-            while ((line = console.readLine()) != null) {
+            while ((line = reader.readLine(getPrompt())) != null) {
 
                 try {
                     // Get rid of extranious white space
                     line = line.trim();
 
-                    if (line.length() == 0) {
+                    if (line.isEmpty()) {
                         // Do nothing
                     } else if (line.startsWith("open ")) {
                         final String uri = line.substring(5).trim();
-                        connectToURI(console, uri, clientManager);
+                        connectToURI(reader, uri, clientManager);
                     } else if (line.startsWith("close")) {
                         if (session != null) {
                             session.close();
                         }
                         session = null;
 
-                        ClientCli.print(console, null, String.format("Session closed"), false);
+                        ClientCli.print(reader, null, String.format("Session closed"), false);
                     } else if (line.startsWith("send ")) {
                         final String message = line.substring(5);
 
@@ -200,15 +199,15 @@ public class ClientCli {
                         // Multiline send, complets on the full stop
                     } else if (line.startsWith("send")) {
 
-                        ClientCli.print(console, null, String.format("End multiline message with . on own line"),
+                        ClientCli.print(reader, null, String.format("End multiline message with . on own line"),
                                         false);
 
                         String temporaryPrompt = "send...> ";
-                        console.setPrompt(temporaryPrompt);
+                        reader.printAbove(temporaryPrompt);
 
                         StringBuilder sb = new StringBuilder();
                         String subLine;
-                        while (!".".equals((subLine = console.readLine()))) {
+                        while (!".".equals((subLine = reader.readLine()))) {
                             sb.append(subLine);
                             sb.append('\n');
                         }
@@ -236,51 +235,41 @@ public class ClientCli {
                                 + "\n\thelp : display this message"
                                 + "\n\t";
 
-                        ClientCli.print(console, null, help, false);
+                        ClientCli.print(reader, null, help, false);
 
                     } else {
-                        ClientCli.print(console, null, "Unable to parse given command.", false);
+                        ClientCli.print(reader, null, "Unable to parse given command.", false);
                     }
 
                 } catch (IOException e) {
-                    ClientCli.print(console, null, String.format("IOException: %s", e.getMessage()), false);
+                    ClientCli.print(reader, null, String.format("IOException: %s", e.getMessage()), false);
                 }
-
-                // Restore prompt
-                console.setPrompt(getPrompt());
-            }
-
-        } finally {
-            try {
-                TerminalFactory.get().restore();
-            } catch (Exception e) {
-                e.printStackTrace();
             }
         }
     }
 
-    private static void connectToURI(final ConsoleReader console, final String uri, final WebSocketContainer
+    private static void connectToURI(final LineReader reader, final String uri, final WebSocketContainer
             webSocketContainer) throws IOException {
 
         // Use a local copy so that we don't get odd race conditions
         //
         Session localCopy = session;
         if (localCopy != null) {
-            ClientCli.print(console, null, String.format("Closing session %s", localCopy.getId()), false);
+            ClientCli.print(reader, null, String.format("Closing session %s", localCopy.getId()), false);
             localCopy.close();
         }
-        ClientCli.print(console, null, String.format("Connecting to %s...", uri), false);
+        ClientCli.print(reader, null, String.format("Connecting to %s...", uri), false);
         try {
             // TODO support sub protocols
-            localCopy = webSocketContainer.connectToServer(new ClientEndpoint(console), new URI(uri));
+            localCopy = webSocketContainer.connectToServer(new ClientEndpoint(reader), new URI(uri));
             session = localCopy;
 
-            ClientCli.print(console, null, String.format("Connected in session %s", localCopy.getId()), false);
+            ClientCli.print(reader, null, String.format("Connected in session %s", localCopy.getId()), false);
         } catch (URISyntaxException ex) {
-            ClientCli.print(console, null,
+            ClientCli.print(reader, null,
                             String.format("Problem parsing uri %s beause of %s", uri, ex.getMessage()), false);
         } catch (DeploymentException ex) {
-            ClientCli.print(console, null,
+            ClientCli.print(reader, null,
                             String.format("Failed to connect to %s due to %s", uri, ex.getMessage()), false);
         }
     }
@@ -293,13 +282,12 @@ public class ClientCli {
     private static String getPrompt() {
         // Hendge against current updates
         Session currentSession = session;
-        if (session != null) {
-            String id = currentSession.getId();
-            String shortId = id.substring(0, 4) + "..." + id.substring(id.length() - 4);
-            return String.format(CONSOLE_PREFIX_CONN, shortId);
-        } else {
+        if (currentSession == null) {
             return CONSOLE_PREFIX_NO_CONN;
         }
+        String id = currentSession.getId();
+        String shortId = id.substring(0, 4) + "..." + id.substring(id.length() - 4);
+        return String.format(CONSOLE_PREFIX_CONN, shortId);
     }
 
     /**
@@ -307,13 +295,13 @@ public class ClientCli {
      * <p/>
      * Format: # prefix: message.
      *
-     * @param console console to be used for printing.
+     * @param reader reader to be used for printing.
      * @param prefix  message prefix. Ignored when {@code null} or empty string.
      * @param message message data. Ignored when {@code null} or empty string.
      * @throws IOException when there is some issue with printing to a console.
      */
-    private static void print(ConsoleReader console, String prefix, String message) throws IOException {
-        print(console, prefix, message, true);
+    private static void print(LineReader reader, String prefix, String message) throws IOException {
+        print(reader, prefix, message, true);
     }
 
     /**
@@ -321,36 +309,23 @@ public class ClientCli {
      * <p/>
      * Format: # prefix: message.
      *
-     * @param console console to be used for printing.
+     * @param reader reader to be used for printing.
      * @param prefix  message prefix. Ignored when {@code null} or empty string.
      * @param message message data. Ignored when {@code null} or empty string.
      * @param restore restore command line prefix.
      * @throws IOException when there is some issue with printing to a console.
      */
-    private static synchronized void print(ConsoleReader console, String prefix, String message, boolean restore)
-            throws IOException {
-
-        // Store the buffer information so we can restore it
-        // after the message has been sent
-        CursorBuffer cursorBuffer = console.getCursorBuffer().copy();
-        String buffer = cursorBuffer.buffer.toString();
-        int cursor = cursorBuffer.cursor;
-        String prompt = console.getPrompt();
-
-        console.restoreLine("", 0);
-
-        String m = (message == null ? "" : message);
-
-        if (prefix != null && !prefix.isEmpty()) {
-            console.println(String.format("# %s: %s", prefix, m));
-        } else {
-            console.println(String.format("# %s", m));
+    private static void print(LineReader reader, String prefix, String message, boolean restore) {
+        String msg = message == null ? "" : message;
+        String text = prefix == null || prefix.isEmpty()
+            ? String.format("# %s", msg)
+            : String.format("# %s: %s", prefix, msg);
+        if (!restore) {
+            // old behavior: discard what the user typed, don't redraw it
+            if (reader.isReading()) {
+                reader.getBuffer().clear();
+            }
         }
-
-        if (restore) {
-            console.resetPromptLine(prompt, buffer, cursor);
-        } else {
-            console.restoreLine("", 0);
-        }
+        reader.printAbove(text);
     }
 }

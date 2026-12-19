@@ -21,7 +21,7 @@
 module org.glassfish.tyrus.test.container.servlet {
     requires jakarta.servlet;
     requires junit;
-    requires org.glassfish.tyrus.container.servlet;
+    requires transitive org.glassfish.tyrus.container.servlet;
 
     uses jakarta.servlet.ServletContainerInitializer;
 

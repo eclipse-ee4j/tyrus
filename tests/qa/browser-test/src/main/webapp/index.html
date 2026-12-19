@@ -26,7 +26,7 @@
         <script language="javascript" type="text/javascript">
             var connEstablished = false;
 
-            var endpointPath = "/chat";
+            var endpointPath = "/handshake";
             var wsUri = getRootUri() + endpointPath;
 
             /**
@@ -119,9 +119,9 @@
                 //alert(output);
                 output.appendChild(pre);
             }
-    
+
             window.addEventListener("load", init, false);
-    
+
 
         </script>
 
@@ -132,7 +132,7 @@
 
         <div style="text-align: center;">
             <form action="">
-                <input onclick="start_transfer()" value="Press me" type="button">
+                <input id="startTransferButton" onclick="start_transfer()" value="Press me" type="button">
                 <input id="textID" name="message" value="SYN" type="text"><br>
             </form>
         </div>

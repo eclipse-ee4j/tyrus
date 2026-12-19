@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013, 2021 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2013, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -107,6 +107,25 @@ public class TestContainer {
     }
 
     /**
+     * Get port used for creating remote endpoint {@link URI}.
+     * <p>
+     * Can be overridden by {@link TestContainer} descendants.
+     *
+     * @return port used for creating remote endpoint {@link URI}.
+     */
+    protected int getPort2() {
+        final String port = System.getProperty("tyrus.test.port2");
+        if (port != null) {
+            try {
+                return Integer.parseInt(port);
+            } catch (NumberFormatException nfe) {
+                // do nothing
+            }
+        }
+        return getPort() + 1;
+    }
+
+    /**
      * Get the {@link URI} for the {@link ServerEndpoint} annotated class.
      *
      * @param serverClass the annotated class the {@link URI} is computed for.
@@ -155,7 +174,11 @@ public class TestContainer {
                 port = -1;
             }
 
-            return new URI(currentScheme, null, getHost(), port, contextPath + endpointPath, null, null);
+            final int queryIndex = endpointPath.indexOf('?');
+            final String path = queryIndex == -1 ? endpointPath : endpointPath.substring(0, queryIndex);
+            final String query = queryIndex == -1 ? null : endpointPath.substring(queryIndex + 1);
+
+            return new URI(currentScheme, null, getHost(), port, contextPath + path, query, null);
         } catch (URISyntaxException e) {
             e.printStackTrace();
             return null;

@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2011, 2021 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -16,13 +17,13 @@
 
 package org.glassfish.tyrus.tests.qa.tools;
 
-import java.util.Collections;
+import jakarta.websocket.DeploymentException;
+
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.logging.Level;
 import java.util.logging.Logger;
-
-import jakarta.websocket.DeploymentException;
 
 import org.glassfish.tyrus.server.Server;
 import org.glassfish.tyrus.tests.qa.config.AppConfig;
@@ -55,7 +56,7 @@ public class TyrusToolkit implements ServerToolkit {
         final String host = System.getProperty("tyrus.test.host");
         if (host == null) {
             server = new Server(config.getHost(), config.getPort(), config.getContextPath(),
-                                Collections.<String, Object>emptyMap(), endpointClasses);
+                                new HashMap<String, Object>(), endpointClasses);
             server.start();
             logger.log(Level.INFO, "Tyrus Server started at {0}:{1}", new Object[]{config.getHost(), config.getPort()});
         }

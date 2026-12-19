@@ -16,15 +16,12 @@
 
 package org.glassfish.tyrus.test.artifacts;
 
-import org.eclipse.aether.DefaultRepositorySystemSession;
-import org.eclipse.aether.RepositorySystemSession;
-import org.eclipse.aether.artifact.Artifact;
-import org.eclipse.aether.impl.DefaultServiceLocator;
-import org.eclipse.aether.repository.LocalRepository;
-import org.eclipse.aether.resolution.ArtifactResolutionException;
-import org.eclipse.aether.spi.connector.RepositoryConnectorFactory;
-import org.eclipse.aether.spi.connector.transport.TransporterFactory;
-import org.eclipse.aether.transport.http.HttpTransporterFactory;
+import java.io.File;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.util.List;
+import java.util.Properties;
+import java.util.stream.Collectors;
 
 import org.apache.maven.execution.DefaultMavenExecutionRequest;
 import org.apache.maven.execution.MavenExecutionRequest;
@@ -35,18 +32,15 @@ import org.apache.maven.project.ProjectBuilder;
 import org.apache.maven.project.ProjectBuildingRequest;
 import org.apache.maven.project.ProjectBuildingResult;
 import org.apache.maven.repository.internal.MavenRepositorySystemUtils;
-
+import org.apache.maven.repository.supplier.RepositorySystemSupplier;
+import org.eclipse.aether.DefaultRepositorySystemSession;
 import org.eclipse.aether.RepositorySystem;
+import org.eclipse.aether.RepositorySystemSession;
+import org.eclipse.aether.artifact.Artifact;
+import org.eclipse.aether.repository.LocalRepository;
 import org.eclipse.aether.repository.RemoteRepository;
-import org.eclipse.aether.connector.basic.BasicRepositoryConnectorFactory;
+import org.eclipse.aether.resolution.ArtifactResolutionException;
 import org.junit.Test;
-
-import java.io.File;
-import java.net.URISyntaxException;
-import java.net.URL;
-import java.util.List;
-import java.util.Properties;
-import java.util.stream.Collectors;
 
 public class DownloadBomPomDependencies extends AbstractMojoTestCase {
 
@@ -94,15 +88,9 @@ public class DownloadBomPomDependencies extends AbstractMojoTestCase {
         private final String tyrusVersion;
 
         MavenEnvironment() throws Exception {
-            DefaultServiceLocator locator = MavenRepositorySystemUtils.newServiceLocator();
-            locator.addService(RepositoryConnectorFactory.class, BasicRepositoryConnectorFactory.class);
-            locator.addService(TransporterFactory.class, HttpTransporterFactory.class);
-
-            repositorySystem = locator.getService(RepositorySystem.class);
+            repositorySystem = new RepositorySystemSupplier().get();
             repoSession = getRepoSession();
-
             remoteRepos = getRemoteRepositories();
-
             Properties properties = MavenUtil.getMavenProperties();
             tyrusVersion = MavenUtil.getTyrusVersion(properties);
         }

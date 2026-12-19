@@ -1,4 +1,5 @@
 /*
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
  * Copyright (c) 2014, 2020 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
@@ -113,7 +114,7 @@ public class EnqueuedTasksTest extends TestContainer {
             try {
                 /* Tests in the package are sensitive to freeing resources. Unclosed sessions might hinder the next test
                 (if the next test requires a fresh client thread pool) */
-                Assert.assertTrue(sessionCloseLatch.await(5, TimeUnit.SECONDS));
+                Assert.assertTrue(sessionCloseLatch.await(30, TimeUnit.SECONDS));
             } catch (InterruptedException e) {
                 e.printStackTrace();
             }

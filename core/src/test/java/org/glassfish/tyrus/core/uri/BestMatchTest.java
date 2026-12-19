@@ -1,5 +1,6 @@
 /*
- * Copyright (c) 2013, 2020 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2026 Contributors to the Eclipse Foundation.
+ * Copyright (c) 2013, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -16,27 +17,26 @@
 
 package org.glassfish.tyrus.core.uri;
 
+import jakarta.websocket.DeploymentException;
+import jakarta.websocket.Endpoint;
+import jakarta.websocket.EndpointConfig;
+import jakarta.websocket.Session;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-import jakarta.websocket.DeploymentException;
-import jakarta.websocket.Endpoint;
-import jakarta.websocket.EndpointConfig;
-import jakarta.websocket.Session;
-
 import org.glassfish.tyrus.core.ComponentProviderService;
 import org.glassfish.tyrus.core.DebugContext;
 import org.glassfish.tyrus.core.TyrusEndpointWrapper;
-
 import org.junit.Test;
-import static org.junit.Assert.assertNull;
 
-import static junit.framework.Assert.assertEquals;
-import static junit.framework.Assert.assertNotNull;
-import static junit.framework.Assert.fail;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertNull;
+import static org.junit.Assert.fail;
 
 /**
  * @author dannycoward
@@ -147,6 +147,26 @@ public class BestMatchTest {
         }
     }
 
+    @Test
+    public void testVariableSegmentMatchingTemplateText() {
+        try {
+            List<TestWebSocketEndpoint> endpoints = Collections.singletonList(new TestWebSocketEndpoint("/a/{var}"));
+            Set<TyrusEndpointWrapper> endpointSet = new HashSet<TyrusEndpointWrapper>(endpoints);
+
+            Match m = getBestMatch("/a/b", endpointSet);
+            assertNotNull("Was expecting a match on /a/{var}, but didn't get one.", m);
+            assertEquals("Wrong value of the path parameter.", "b", m.getParameters().get("var"));
+
+            // the request segment is the text of the template itself, percent encoded
+            m = getBestMatch("/a/%7Bvar%7D", endpointSet);
+            assertNotNull("Was expecting a match on /a/{var}, but didn't get one.", m);
+            assertEquals("Wrong value of the path parameter.", "{var}", m.getParameters().get("var"));
+
+        } catch (DeploymentException e) {
+            e.printStackTrace();
+            fail();
+        }
+    }
 
     private void verifyResult(List<TestWebSocketEndpoint> endpoints, String testedUri, String expectedMatchedPath) {
         Match m = getBestMatch(testedUri, new HashSet<TyrusEndpointWrapper>(endpoints));
