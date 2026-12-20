@@ -27,7 +27,6 @@
 
     <artifactId>tyrus-extension-deflate</artifactId>
     <packaging>bundle</packaging>
-
     <name>Tyrus Extension - Per Message Deflate</name>
 
     <dependencies>

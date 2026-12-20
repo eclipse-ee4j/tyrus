@@ -24,7 +24,6 @@ module org.glassfish.tyrus.core {
 
     requires static jakarta.xml.bind;
     requires transitive jakarta.websocket;
-    requires transitive jakarta.websocket.client;
 
     requires static osgi.core;
 

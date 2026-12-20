@@ -49,5 +49,4 @@
         <module>debug</module>
         <module>embedded-glassfish-test</module>
     </modules>
-
 </project>

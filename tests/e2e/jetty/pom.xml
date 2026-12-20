@@ -66,6 +66,7 @@
                 <activeByDefault>true</activeByDefault>
             </activation>
             <properties>
+                <tyrus.test.port>18025</tyrus.test.port>
                 <tyrus.test.port2>18026</tyrus.test.port2>
             </properties>
             <build>

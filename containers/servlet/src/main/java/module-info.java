@@ -21,7 +21,7 @@
 module org.glassfish.tyrus.container.servlet {
     requires java.logging;
 
-    requires jakarta.xml.bind;
+    requires static jakarta.xml.bind;
     requires jakarta.servlet;
 
     requires org.glassfish.tyrus.core;

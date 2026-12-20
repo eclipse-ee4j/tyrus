@@ -123,7 +123,7 @@
         <rs-api.version>4.0.0</rs-api.version>
 
         <!-- inherited from CDI, do not update unless inline with it -->
-        <inject.api.version>2.0.1</inject.api.version>
+        <inject-api.version>2.0.1</inject-api.version>
         <inject-api.version.min>2</inject-api.version.min>
         <jaxb.api.version>4.0.6</jaxb.api.version>
         <jaxb.api.version.min>4</jaxb.api.version.min>
@@ -216,7 +216,7 @@
             <dependency>
                 <groupId>jakarta.inject</groupId>
                 <artifactId>jakarta.inject-api</artifactId>
-                <version>${inject.api.version}</version>
+                <version>${inject-api.version}</version>
                 <scope>provided</scope>
             </dependency>
             <dependency>
@@ -440,6 +440,9 @@
                 <plugin>
                     <artifactId>maven-resources-plugin</artifactId>
                     <version>3.5.0</version>
+                    <configuration>
+                        <propertiesEncoding>ISO-8859-1</propertiesEncoding>
+                    </configuration>
                 </plugin>
                 <plugin>
                     <artifactId>maven-source-plugin</artifactId>
