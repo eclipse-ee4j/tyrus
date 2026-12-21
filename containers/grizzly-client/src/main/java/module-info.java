@@ -22,7 +22,7 @@ module org.glassfish.tyrus.container.grizzly.client {
 
     requires java.logging;
 
-    requires jakarta.websocket;
+    requires jakarta.websocket.client;
 
     requires org.glassfish.grizzly;
     requires org.glassfish.grizzly.http;

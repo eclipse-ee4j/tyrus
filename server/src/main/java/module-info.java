@@ -21,7 +21,8 @@
 module org.glassfish.tyrus.server {
     requires java.logging;
 
-    requires transitive jakarta.websocket;
+    requires jakarta.websocket;
+    requires jakarta.websocket.client;
 
     requires org.glassfish.tyrus.client;
     requires org.glassfish.tyrus.core;

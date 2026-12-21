@@ -45,7 +45,7 @@ public final class VirtualThreadSupport {
     /**
      * Return an instance of {@link LoomishExecutors} based on a permission to use virtual threads.
      *
-     * @param allow         whether to allow virtual threads.
+     * @param allow whether to allow virtual threads.
      * @param threadFactory the thread factory to be used by a the {@link ExecutorService}.
      * @return the {@link LoomishExecutors} instance.
      */
@@ -128,6 +128,4 @@ public final class VirtualThreadSupport {
             return true;
         }
     }
-
-
 }

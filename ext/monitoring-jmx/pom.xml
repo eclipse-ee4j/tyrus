@@ -27,7 +27,6 @@
     </parent>
 
     <artifactId>tyrus-monitoring-jmx</artifactId>
-
     <name>Tyrus Monitoring JMX</name>
 
     <dependencies>
