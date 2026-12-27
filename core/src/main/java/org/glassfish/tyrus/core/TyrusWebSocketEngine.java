@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2012, 2023 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2012, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -142,6 +142,7 @@ public class TyrusWebSocketEngine implements WebSocketEngine {
     public static final String PARALLEL_BROADCAST_ENABLED = "org.glassfish.tyrus.server.parallelBroadcastEnabled";
 
     private static final int BUFFER_STEP_SIZE = 256;
+    private static final int SWITCHING_PROTOCOLS = 101;
     private static final Logger LOGGER = Logger.getLogger(TyrusWebSocketEngine.class.getName());
 
     private static final UpgradeInfo NOT_APPLICABLE_UPGRADE_INFO =
@@ -401,21 +402,15 @@ public class TyrusWebSocketEngine implements WebSocketEngine {
             }
 
             response.getHeaders().putAll(debugContext.getTracingHeaders());
-            switch (response.getStatus()) {
-                case 101:
-                case 300:
-                case 301:
-                case 302:
-                case 303:
-                case 307:
-                case 308:
-                case 401:
-                case 503:
-                    return new SuccessfulUpgradeInfo(endpointWrapper, protocolHandler, incomingBufferSize, request, response,
-                            extensionContext, debugContext);
-                default:
-                    return new NoConnectionUpgradeInfo(UpgradeStatus.HANDSHAKE_FAILED);
+            if (response.getStatus() != SWITCHING_PROTOCOLS) {
+                // the status, the reason phrase and the headers are still sent by the transport,
+                // but the connection stays HTTP and no session is opened
+                debugContext.flush();
+                return HANDSHAKE_FAILED_UPGRADE_INFO;
             }
+
+            return new SuccessfulUpgradeInfo(endpointWrapper, protocolHandler, incomingBufferSize, request, response,
+                    extensionContext, debugContext);
         }
 
         response.setStatus(500);
