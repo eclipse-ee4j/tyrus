@@ -292,6 +292,110 @@ public class TyrusRemoteEndpointTest {
         rew.sendObject(null);
     }
 
+    @Test(expected = IOException.class)
+    public void testBasicSendTextOnDisconnectedSocket() throws IOException {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Basic rew = (TyrusRemoteEndpoint.Basic) testSession.getBasicRemote();
+
+        rew.sendText("hello");
+    }
+
+    @Test(expected = IOException.class)
+    public void testBasicSendBinaryOnDisconnectedSocket() throws IOException {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Basic rew = (TyrusRemoteEndpoint.Basic) testSession.getBasicRemote();
+
+        rew.sendBinary(ByteBuffer.wrap("hello".getBytes()));
+    }
+
+    @Test(expected = IOException.class)
+    public void testBasicSendObjectOnDisconnectedSocket() throws IOException, EncodeException {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Basic rew = (TyrusRemoteEndpoint.Basic) testSession.getBasicRemote();
+
+        rew.sendObject("hello");
+    }
+
+    @Test(expected = IOException.class)
+    public void testBasicSendPingOnDisconnectedSocket() throws IOException {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Basic rew = (TyrusRemoteEndpoint.Basic) testSession.getBasicRemote();
+
+        rew.sendPing(ByteBuffer.wrap("hello".getBytes()));
+    }
+
+    @Test(expected = IOException.class)
+    public void testBasicSendPongOnDisconnectedSocket() throws IOException {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Basic rew = (TyrusRemoteEndpoint.Basic) testSession.getBasicRemote();
+
+        rew.sendPong(ByteBuffer.wrap("hello".getBytes()));
+    }
+
+    @Test
+    public void testAsyncSendTextOnDisconnectedSocket() throws Exception {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Async rew = (TyrusRemoteEndpoint.Async) testSession.getAsyncRemote();
+
+        Future<Void> future = rew.sendText("hello");
+        try {
+            future.get();
+            Assert.fail("Expected ExecutionException for a send on a disconnected socket.");
+        } catch (ExecutionException e) {
+            Assert.assertTrue("Expected IOException cause, got: " + e.getCause(),
+                              e.getCause() instanceof IOException);
+            Assert.assertEquals("Socket is not connected.", e.getCause().getMessage());
+        }
+    }
+
+    @Test
+    public void testAsyncSendTextHandlerOnDisconnectedSocket() throws Exception {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Async rew = (TyrusRemoteEndpoint.Async) testSession.getAsyncRemote();
+
+        final SendResult[] result = new SendResult[1];
+        rew.sendText("hello", new SendHandler() {
+            @Override
+            public void onResult(SendResult sendResult) {
+                result[0] = sendResult;
+            }
+        });
+
+        Assert.assertNotNull("SendHandler should be invoked for a send on a disconnected socket.", result[0]);
+        Assert.assertFalse(result[0].isOK());
+        Assert.assertTrue("Expected IOException, got: " + result[0].getException(),
+                          result[0].getException() instanceof IOException);
+        Assert.assertEquals("Socket is not connected.", result[0].getException().getMessage());
+    }
+
+    @Test(expected = IOException.class)
+    public void testSendWriterFlushOnDisconnectedSocket() throws IOException {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Basic rew = (TyrusRemoteEndpoint.Basic) testSession.getBasicRemote();
+        Writer writer = rew.getSendWriter();
+
+        writer.write("hello".toCharArray());
+        writer.flush();
+    }
+
+    @Test(expected = IOException.class)
+    public void testSendStreamWriteOnDisconnectedSocket() throws IOException {
+        TyrusSession testSession = createDisconnectedSession();
+        TyrusRemoteEndpoint.Basic rew = (TyrusRemoteEndpoint.Basic) testSession.getBasicRemote();
+        OutputStream stream = rew.getSendStream();
+
+        stream.write("hello".getBytes());
+    }
+
+    private TyrusSession createDisconnectedSession() {
+        TyrusWebSocket socket = new TyrusWebSocket(new ProtocolHandler(false, null), null);
+        TyrusSession session = createTestSession(socket, endpointWrapper);
+        // No container is attached to the test session, so disable the idle timeout
+        // scheduling (it would otherwise fail on the missing executor).
+        session.setMaxIdleTimeout(-1);
+        return session;
+    }
+
     private TyrusSession createTestSession(TyrusWebSocket webSocket, TyrusEndpointWrapper endpointWrapper) {
         return new TyrusSession(null, webSocket, endpointWrapper, null, null, true, null, null,
                 Collections.<String, String>emptyMap(), null, new HashMap<String, List<String>>(), null,

@@ -77,6 +77,17 @@ class OutputStreamToAsyncBinaryAdapter extends OutputStream {
 
     @Override
     public void close() throws IOException {
-        socket.sendBinary(new byte[]{}, true, BINARY_INFO);
+        final Future<?> future = socket.sendBinary(new byte[]{}, true, BINARY_INFO);
+        try {
+            future.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException) {
+                throw (IOException) e.getCause();
+            } else {
+                throw new IOException(e.getCause());
+            }
+        }
     }
 }

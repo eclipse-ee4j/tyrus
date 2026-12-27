@@ -556,7 +556,10 @@ public class AnnotatedEndpoint extends Endpoint {
             return method.invoke(endpoint, paramValues);
         } catch (Exception e) {
             if (callOnError) {
-                onError(session, (e instanceof InvocationTargetException ? e.getCause() : e));
+                // Deliver the exception thrown by the user method itself, not the
+                // reflective wrapper, so onError sees the same throwable for annotated
+                // and programmatic endpoints.
+                onError(session, (e instanceof InvocationTargetException && e.getCause() != null ? e.getCause() : e));
             } else {
                 LOGGER.log(Level.INFO, LocalizationMessages.ENDPOINT_EXCEPTION_FROM_ON_ERROR(method), e);
             }
