@@ -16,6 +16,7 @@
 
 package org.glassfish.tyrus.core;
 
+import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.EnumSet;
 import java.util.List;
@@ -28,6 +29,7 @@ import java.util.concurrent.locks.ReentrantLock;
 import jakarta.websocket.CloseReason;
 import jakarta.websocket.Extension;
 import jakarta.websocket.SendHandler;
+import jakarta.websocket.SendResult;
 
 import org.glassfish.tyrus.core.frame.BinaryFrame;
 import org.glassfish.tyrus.core.frame.CloseFrame;
@@ -262,7 +264,9 @@ public class TyrusWebSocket {
      */
     @Deprecated
     public Future<Frame> sendBinary(byte[] data) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.send(data);
     }
 
@@ -274,7 +278,9 @@ public class TyrusWebSocket {
      * @return {@link Future} which could be used to control/check the sending completion state.
      */
     public Future<Frame> sendBinary(byte[] data, WriterInfo writerInfo) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.send(data, writerInfo);
     }
 
@@ -286,7 +292,10 @@ public class TyrusWebSocket {
      */
     @Deprecated
     public void sendBinary(byte[] data, SendHandler handler) {
-        checkConnectedState();
+        if (!isConnected()) {
+            notifyNotConnected(handler);
+            return;
+        }
         protocolHandler.send(data, handler);
     }
 
@@ -298,7 +307,10 @@ public class TyrusWebSocket {
      * @param handler {@link SendHandler#onResult(jakarta.websocket.SendResult)} will be called when sending is complete.
      */
     public void sendBinary(byte[] data, SendHandler handler, WriterInfo writerInfo) {
-        checkConnectedState();
+        if (!isConnected()) {
+            notifyNotConnected(handler);
+            return;
+        }
         protocolHandler.send(data, handler, writerInfo);
     }
 
@@ -310,7 +322,9 @@ public class TyrusWebSocket {
      */
     @Deprecated
     public Future<Frame> sendText(String data) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.send(data);
     }
 
@@ -322,7 +336,9 @@ public class TyrusWebSocket {
      * @return {@link Future} which could be used to control/check the sending completion state.
      */
     public Future<Frame> sendText(String data, WriterInfo writerInfo) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.send(data, writerInfo);
     }
 
@@ -334,7 +350,10 @@ public class TyrusWebSocket {
      */
     @Deprecated
     public void sendText(String data, SendHandler handler) {
-        checkConnectedState();
+        if (!isConnected()) {
+            notifyNotConnected(handler);
+            return;
+        }
         protocolHandler.send(data, handler);
     }
 
@@ -346,7 +365,10 @@ public class TyrusWebSocket {
      * @param handler {@link SendHandler#onResult(jakarta.websocket.SendResult)} will be called when sending is complete.
      */
     public void sendText(String data, SendHandler handler, WriterInfo writerInfo) {
-        checkConnectedState();
+        if (!isConnected()) {
+            notifyNotConnected(handler);
+            return;
+        }
         protocolHandler.send(data, handler, writerInfo);
     }
 
@@ -357,7 +379,9 @@ public class TyrusWebSocket {
      * @return {@link Future} which could be used to control/check the sending completion state.
      */
     public Future<Frame> sendRawFrame(ByteBuffer data) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.sendRawFrame(data);
     }
 
@@ -397,7 +421,9 @@ public class TyrusWebSocket {
     }
 
     private Future<Frame> send(TyrusFrame frame, WriterInfo writerInfo) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.send(frame, writerInfo);
     }
 
@@ -410,7 +436,9 @@ public class TyrusWebSocket {
      */
     @Deprecated
     public Future<Frame> sendText(String fragment, boolean last) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.stream(last, fragment);
     }
 
@@ -423,7 +451,9 @@ public class TyrusWebSocket {
      * @return {@link Future} which could be used to control/check the sending completion state.
      */
     public Future<Frame> sendText(String fragment, boolean last, WriterInfo writerInfo) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.stream(last, fragment, writerInfo);
     }
 
@@ -462,7 +492,9 @@ public class TyrusWebSocket {
      */
     @Deprecated
     public Future<Frame> sendBinary(byte[] bytes, int off, int len, boolean last) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.stream(last, bytes, off, len);
     }
 
@@ -477,7 +509,9 @@ public class TyrusWebSocket {
      * @return {@link Future} which could be used to control/check the sending completion state.
      */
     public Future<Frame> sendBinary(byte[] bytes, int off, int len, boolean last, WriterInfo writerInfo) {
-        checkConnectedState();
+        if (!isConnected()) {
+            return notConnectedFuture();
+        }
         return protocolHandler.stream(last, bytes, off, len, writerInfo);
     }
 
@@ -504,10 +538,25 @@ public class TyrusWebSocket {
         return messageEventListener;
     }
 
-    private void checkConnectedState() {
-        if (!isConnected()) {
-            throw new RuntimeException(LocalizationMessages.SOCKET_NOT_CONNECTED());
-        }
+    /**
+     * A future that is already completed with the "socket is not connected" failure.
+     * <p>
+     * Callers that wait on the future (e.g. {@code RemoteEndpoint.Basic}) unwrap the
+     * {@link IOException} cause, and async callers observe the same failure through
+     * {@link Future#get()} / {@link SendHandler}. Throwing an unchecked exception here
+     * instead would escape the {@code throws IOException} contract of the basic
+     * endpoint and surface in {@code onError} with a {@code null} cause.
+     *
+     * @return failed future.
+     */
+    private Future<Frame> notConnectedFuture() {
+        TyrusFuture<Frame> future = new TyrusFuture<Frame>();
+        future.setFailure(new IOException(LocalizationMessages.SOCKET_NOT_CONNECTED()));
+        return future;
+    }
+
+    private void notifyNotConnected(SendHandler handler) {
+        handler.onResult(new SendResult(new IOException(LocalizationMessages.SOCKET_NOT_CONNECTED())));
     }
 
     private enum State {

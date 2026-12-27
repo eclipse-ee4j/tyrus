@@ -46,6 +46,10 @@ public class ErrorCollector {
 
     /**
      * Create {@link DeploymentException} with message concatenated from collected exceptions.
+     * <p>
+     * The first collected exception is preserved as the cause, so callers (e.g. {@code onError}
+     * handlers) can still inspect why the operation failed instead of getting a
+     * {@code null} from {@link Throwable#getCause()}.
      *
      * @return comprehensive exception.
      */
@@ -57,7 +61,9 @@ public class ErrorCollector {
             sb.append("\n");
         }
 
-        return new DeploymentException(sb.toString());
+        return exceptionsToPublish.isEmpty()
+                ? new DeploymentException(sb.toString())
+                : new DeploymentException(sb.toString(), exceptionsToPublish.get(0));
     }
 
     /**

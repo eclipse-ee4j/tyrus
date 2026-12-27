@@ -20,6 +20,8 @@ import org.glassfish.tyrus.spi.WriterInfo;
 
 import java.io.IOException;
 import java.io.Writer;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.Future;
 
 /**
  * Simple Writer that writes its data to an async sink.
@@ -35,8 +37,19 @@ class WriterToAsyncTextAdapter extends Writer {
         this.socket = socket;
     }
 
-    private void sendBuffer(boolean last) {
-        socket.sendText(buffer, last, TEXT_INFO);
+    private void sendBuffer(boolean last) throws IOException {
+        Future<?> future = socket.sendText(buffer, last, TEXT_INFO);
+        try {
+            future.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        } catch (ExecutionException e) {
+            if (e.getCause() instanceof IOException) {
+                throw (IOException) e.getCause();
+            } else {
+                throw new IOException(e.getCause());
+            }
+        }
     }
 
     @Override

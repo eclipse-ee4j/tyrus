@@ -442,6 +442,9 @@ public abstract class TyrusRemoteEndpoint implements jakarta.websocket.RemoteEnd
         if (applicationData != null && applicationData.remaining() > 125) {
             throw new IllegalArgumentException(LocalizationMessages.APPLICATION_DATA_TOO_LONG("Ping"));
         }
+        if (!webSocket.isConnected()) {
+            throw new IOException(LocalizationMessages.SOCKET_NOT_CONNECTED());
+        }
         session.restartIdleTimeoutExecutor();
         webSocket.sendPing(Utils.getRemainingArray(applicationData));
     }
@@ -450,6 +453,9 @@ public abstract class TyrusRemoteEndpoint implements jakarta.websocket.RemoteEnd
     public void sendPong(ByteBuffer applicationData) throws IOException {
         if (applicationData != null && applicationData.remaining() > 125) {
             throw new IllegalArgumentException(LocalizationMessages.APPLICATION_DATA_TOO_LONG("Pong"));
+        }
+        if (!webSocket.isConnected()) {
+            throw new IOException(LocalizationMessages.SOCKET_NOT_CONNECTED());
         }
         session.restartIdleTimeoutExecutor();
         webSocket.sendPong(Utils.getRemainingArray(applicationData));

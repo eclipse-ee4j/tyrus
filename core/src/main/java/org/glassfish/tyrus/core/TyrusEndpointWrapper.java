@@ -763,7 +763,7 @@ public class TyrusEndpointWrapper {
                 try {
                     onOpen.invoke(toCall, session, endpointConfig);
                 } catch (InvocationTargetException e) {
-                    throw e.getCause();
+                    throw e.getCause() != null ? e.getCause() : e;
                 }
             }
         } catch (Throwable t) {
@@ -1248,7 +1248,7 @@ public class TyrusEndpointWrapper {
                 try {
                     onClose.invoke(toCall, session, closeReason);
                 } catch (InvocationTargetException e) {
-                    throw e.getCause();
+                    throw e.getCause() != null ? e.getCause() : e;
                 }
             }
         } catch (Throwable t) {
