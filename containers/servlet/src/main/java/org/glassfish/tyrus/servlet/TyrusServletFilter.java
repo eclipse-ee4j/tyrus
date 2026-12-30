@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2012, 2023 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2012, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -18,9 +18,11 @@ package org.glassfish.tyrus.servlet;
 
 import java.io.IOException;
 import java.net.URI;
+import java.util.Collections;
 import java.util.Enumeration;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Logger;
 
@@ -73,8 +75,8 @@ class TyrusServletFilter implements Filter, HttpSessionListener {
     // initialization.
     // I could create List of listeners and send a create something like sessionDestroyed(HttpSession s)
     // but that would take more time (statistically higher number of comparisons).
-    private final Map<HttpSession, TyrusHttpUpgradeHandler> sessionToHandler = new ConcurrentHashMap<HttpSession,
-            TyrusHttpUpgradeHandler>();
+    private final Map<HttpSession, Set<TyrusHttpUpgradeHandler>> sessionToHandlers =
+            new ConcurrentHashMap<HttpSession, Set<TyrusHttpUpgradeHandler>>();
 
     private org.glassfish.tyrus.server.TyrusServerContainer serverContainer = null;
     private JAXBContext wsadlJaxbContext;
@@ -113,11 +115,43 @@ class TyrusServletFilter implements Filter, HttpSessionListener {
 
     @Override
     public void sessionDestroyed(HttpSessionEvent se) {
-        final TyrusHttpUpgradeHandler upgradeHandler = sessionToHandler.get(se.getSession());
-        if (upgradeHandler != null) {
-            sessionToHandler.remove(se.getSession());
-            upgradeHandler.sessionDestroyed();
+        final Set<TyrusHttpUpgradeHandler> upgradeHandlers = sessionToHandlers.remove(se.getSession());
+        if (upgradeHandlers != null) {
+            for (TyrusHttpUpgradeHandler upgradeHandler : upgradeHandlers) {
+                upgradeHandler.sessionDestroyed();
+            }
         }
+    }
+
+    /**
+     * Remember an upgrade handler so that its connection is closed when the {@link HttpSession} it was created under
+     * is invalidated.
+     * <p>
+     * One HTTP session can carry several WebSocket connections, so all of their handlers have to be kept, not only the
+     * one registered last.
+     *
+     * @param httpSession    HTTP session the upgrade request belongs to.
+     * @param upgradeHandler upgrade handler created for the upgrade request.
+     */
+    void registerHandler(HttpSession httpSession, TyrusHttpUpgradeHandler upgradeHandler) {
+        Set<TyrusHttpUpgradeHandler> upgradeHandlers = sessionToHandlers.get(httpSession);
+        if (upgradeHandlers == null) {
+            upgradeHandlers = Collections.newSetFromMap(new ConcurrentHashMap<TyrusHttpUpgradeHandler, Boolean>());
+            final Set<TyrusHttpUpgradeHandler> registered =
+                    sessionToHandlers.putIfAbsent(httpSession, upgradeHandlers);
+            if (registered != null) {
+                upgradeHandlers = registered;
+            }
+        }
+
+        // connections closed in the meantime are not removed from the set anywhere else
+        for (TyrusHttpUpgradeHandler registeredHandler : upgradeHandlers) {
+            if (registeredHandler.isClosed()) {
+                upgradeHandlers.remove(registeredHandler);
+            }
+        }
+
+        upgradeHandlers.add(upgradeHandler);
     }
 
     private static class TyrusHttpUpgradeHandlerProxy extends TyrusHttpUpgradeHandler {
@@ -152,6 +186,11 @@ class TyrusServletFilter implements Filter, HttpSessionListener {
         @Override
         public void sessionDestroyed() {
             handler.sessionDestroyed();
+        }
+
+        @Override
+        boolean isClosed() {
+            return handler.isClosed();
         }
 
         @Override
@@ -249,7 +288,7 @@ class TyrusServletFilter implements Filter, HttpSessionListener {
                     handler.preInit(upgradeInfo, webSocketConnection, httpServletRequest.getUserPrincipal() != null);
 
                     if (requestContext.getHttpSession() != null) {
-                        sessionToHandler.put((HttpSession) requestContext.getHttpSession(), handler);
+                        registerHandler((HttpSession) requestContext.getHttpSession(), handler);
                     }
 
                     httpServletResponse.setStatus(tyrusUpgradeResponse.getStatus());
