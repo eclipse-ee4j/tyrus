@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013, 2017 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2013, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -16,6 +16,7 @@
 
 package org.glassfish.tyrus.core;
 
+import java.nio.charset.StandardCharsets;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
@@ -27,6 +28,7 @@ import org.glassfish.tyrus.core.l10n.LocalizationMessages;
 class TextBuffer {
     private StringBuffer buffer;
     private int bufferSize;
+    private int currentlyBuffered;
     private static final Logger LOGGER = Logger.getLogger(BinaryBuffer.class.getName());
 
     void appendMessagePart(String message) {
@@ -34,7 +36,11 @@ class TextBuffer {
             return;
         }
 
-        if (buffer.length() + message.length() <= bufferSize) {
+        // the buffer size is a number of bytes (Session#getMaxTextMessageBufferSize), the message
+        // part is text that travels in UTF-8 (RFC 6455, chapter 5.6)
+        final int messageSize = message.getBytes(StandardCharsets.UTF_8).length;
+        if (currentlyBuffered + messageSize <= bufferSize) {
+            currentlyBuffered += messageSize;
             buffer.append(message);
         } else {
             final MessageTooBigException messageTooBigException =
@@ -51,5 +57,6 @@ class TextBuffer {
     void resetBuffer(int bufferSize) {
         this.bufferSize = bufferSize;
         this.buffer = new StringBuffer();
+        this.currentlyBuffered = 0;
     }
 }

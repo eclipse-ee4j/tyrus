@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2013, 2017 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2013, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -18,6 +18,7 @@ package org.glassfish.tyrus.core;
 
 import java.io.IOException;
 import java.io.Reader;
+import java.nio.charset.StandardCharsets;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.locks.Condition;
@@ -126,7 +127,9 @@ class ReaderBuffer {
     public void appendMessagePart(String message, boolean last) {
         lock.lock();
         try {
-            currentlyBuffered += message.length();
+            // the buffer size is a number of bytes (Session#getMaxTextMessageBufferSize), the message
+            // part is text that travels in UTF-8 (RFC 6455, chapter 5.6)
+            currentlyBuffered += message.getBytes(StandardCharsets.UTF_8).length;
             if (currentlyBuffered <= bufferSize) {
                 buffer.append(message);
             } else {

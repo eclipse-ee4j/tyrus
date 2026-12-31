@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2011, 2025 Oracle and/or its affiliates. All rights reserved.
+ * Copyright (c) 2011, 2026 Oracle and/or its affiliates. All rights reserved.
  *
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License v. 2.0, which is available at
@@ -20,7 +20,7 @@ package org.glassfish.tyrus.core;
 import java.io.IOException;
 import java.net.URI;
 import java.nio.ByteBuffer;
-import java.nio.charset.Charset;
+import java.nio.charset.StandardCharsets;
 import java.security.Principal;
 import java.util.Collections;
 import java.util.HashMap;
@@ -520,7 +520,7 @@ public class TyrusSession implements DistributedSession {
     private void checkMessageSize(Object message, long maxMessageSize) {
         if (maxMessageSize != -1) {
             final long messageSize =
-                    (message instanceof String ? ((String) message).getBytes(Charset.defaultCharset()).length
+                    (message instanceof String ? ((String) message).getBytes(StandardCharsets.UTF_8).length
                             : ((ByteBuffer) message).remaining());
 
             if (messageSize > maxMessageSize) {
